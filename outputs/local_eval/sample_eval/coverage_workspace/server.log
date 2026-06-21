@@ -1,0 +1,10 @@
+2026-06-13 19:10:00.316 CST [57587] LOG:  starting PostgreSQL 13.23 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+2026-06-13 19:10:00.317 CST [57587] LOG:  listening on IPv4 address "127.0.0.1", port 55432
+2026-06-13 19:10:00.335 CST [57587] LOG:  listening on Unix socket "/tmp/pgcov-55432/.s.PGSQL.55432"
+2026-06-13 19:10:00.362 CST [57588] LOG:  database system was shut down at 2026-06-13 19:09:58 CST
+2026-06-13 19:10:00.395 CST [57587] LOG:  database system is ready to accept connections
+2026-06-13 19:10:03.903 CST [57587] LOG:  received fast shutdown request
+2026-06-13 19:10:03.907 CST [57587] LOG:  aborting any active transactions
+2026-06-13 19:10:03.926 CST [57587] LOG:  background worker "logical replication launcher" (PID 57594) exited with exit code 1
+2026-06-13 19:10:03.927 CST [57589] LOG:  shutting down
+2026-06-13 19:10:04.037 CST [57587] LOG:  database system is shut down

@@ -1,0 +1,130 @@
+\pset pager off
+Pager usage is off.
+SET statement_timeout = 5000;
+SET
+SET lock_timeout = 1000;
+SET
+SET idle_in_transaction_session_timeout = 5000;
+SET
+-- ===== Test Case 1 (commit 101) =====
+-- Setup
+DROP TABLE IF EXISTS test_insert_alias CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/sample_eval/all_gen_sql.sql:8: NOTICE:  table "test_insert_alias" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_insert_alias (id INT, val TEXT);
+CREATE TABLE
+-- Execution
+-- This query uses an explicit alias 't' for the target table.
+-- ruleutils will deparse this, calling get_insert_query_def, which calls get_rte_alias.
+-- Since rte->alias is not NULL, printalias becomes true.
+EXPLAIN (VERBOSE, COSTS OFF) INSERT INTO test_insert_alias AS t (id, val) VALUES (1, 'test');
+              QUERY PLAN              
+--------------------------------------
+ Insert on public.test_insert_alias t
+   ->  Result
+         Output: 1, 'test'::text
+(3 rows)
+
+-- Teardown
+DROP TABLE IF EXISTS test_insert_alias CASCADE;
+DROP TABLE
+-- ===== Test Case 2 (commit 101) =====
+-- Setup
+DROP TABLE IF EXISTS test_update_alias CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/sample_eval/all_gen_sql.sql:22: NOTICE:  table "test_update_alias" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_update_alias (id INT, val TEXT);
+CREATE TABLE
+INSERT INTO test_update_alias VALUES (1, 'old');
+INSERT 0 1
+-- Execution
+-- This query uses an explicit alias 't' for the target table.
+-- ruleutils will deparse this, calling get_update_query_def, which calls get_rte_alias.
+-- Since rte->alias is not NULL, printalias becomes true.
+EXPLAIN (VERBOSE, COSTS OFF) UPDATE test_update_alias AS t SET val = 'new' WHERE id = 1;
+                  QUERY PLAN                  
+----------------------------------------------
+ Update on public.test_update_alias t
+   ->  Seq Scan on public.test_update_alias t
+         Output: id, 'new'::text, ctid
+         Filter: (t.id = 1)
+(4 rows)
+
+-- Teardown
+DROP TABLE IF EXISTS test_update_alias CASCADE;
+DROP TABLE
+-- ===== Test Case 3 (commit 101) =====
+-- Setup
+DROP TABLE IF EXISTS test_delete_alias CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/sample_eval/all_gen_sql.sql:37: NOTICE:  table "test_delete_alias" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_delete_alias (id INT, val TEXT);
+CREATE TABLE
+INSERT INTO test_delete_alias VALUES (1, 'test');
+INSERT 0 1
+-- Execution
+-- This query uses an explicit alias 't' for the target table.
+-- ruleutils will deparse this, calling get_delete_query_def, which calls get_rte_alias.
+-- Since rte->alias is not NULL, printalias becomes true.
+EXPLAIN (VERBOSE, COSTS OFF) DELETE FROM test_delete_alias AS t WHERE id = 1;
+                  QUERY PLAN                  
+----------------------------------------------
+ Delete on public.test_delete_alias t
+   ->  Seq Scan on public.test_delete_alias t
+         Output: ctid
+         Filter: (t.id = 1)
+(4 rows)
+
+-- Teardown
+DROP TABLE IF EXISTS test_delete_alias CASCADE;
+DROP TABLE
+-- ===== Test Case 4 (commit 101) =====
+-- Setup
+DROP TABLE IF EXISTS test_select_alias CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/sample_eval/all_gen_sql.sql:52: NOTICE:  table "test_select_alias" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_select_alias (id INT);
+CREATE TABLE
+INSERT INTO test_select_alias VALUES (1);
+INSERT 0 1
+-- Execution
+-- This query uses an explicit alias 't' which differs from the table name.
+-- ruleutils will deparse this, calling get_from_clause_item, which calls get_rte_alias.
+-- Since rte->alias is not NULL, printalias becomes true.
+EXPLAIN (VERBOSE, COSTS OFF) SELECT * FROM test_select_alias AS t;
+               QUERY PLAN               
+----------------------------------------
+ Seq Scan on public.test_select_alias t
+   Output: id
+(2 rows)
+
+-- Teardown
+DROP TABLE IF EXISTS test_select_alias CASCADE;
+DROP TABLE
+-- ===== Test Case 5 (commit 101) =====
+-- Setup
+DROP TABLE IF EXISTS test_with_alias CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/sample_eval/all_gen_sql.sql:67: NOTICE:  table "test_with_alias" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_with_alias (id INT);
+CREATE TABLE
+INSERT INTO test_with_alias VALUES (1);
+INSERT 0 1
+-- Execution
+-- This query uses a CTE that references the target table.
+-- The main query is an UPDATE on test_with_alias.
+-- ruleutils will deparse the UPDATE, calling get_update_query_def -> get_rte_alias.
+-- It will also deparse the CTE, potentially exercising get_from_clause_item -> get_rte_alias.
+-- Using an alias 't' ensures the alias logic is exercised.
+EXPLAIN (VERBOSE, COSTS OFF) WITH cte AS (SELECT id FROM test_with_alias AS t) UPDATE test_with_alias AS t SET id = 2 WHERE id = 1;
+                 QUERY PLAN                 
+--------------------------------------------
+ Update on public.test_with_alias t
+   ->  Seq Scan on public.test_with_alias t
+         Output: 2, ctid
+         Filter: (t.id = 1)
+(4 rows)
+
+-- Teardown
+DROP TABLE IF EXISTS test_with_alias CASCADE;
+DROP TABLE

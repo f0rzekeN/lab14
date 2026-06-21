@@ -1,0 +1,22 @@
+-- ===== Commit 150 =====
+-- Source:  - 
+
+-- --- Test Case 1 ---
+
+
+-- --- Test Case 2 ---
+\! bash -lc 'set -eu; ROOT="$(pwd)"; D="$ROOT/postgresql-13.23/src/backend/utils/adt"; if [ ! -d "$D" ]; then D=/home/ijiu956/Fin_Lab/postgresql-13.23/src/backend/utils/adt; fi; test -d "$D"; export D; cd "$D"; rm -f finlab101_linecov_src5.c finlab101_linecov_src5.so finlab101_linecov_src5*.gcno finlab101_linecov_src5*.gcda finlab101_linecov_src5.so-*; python3 -c '"'"'import base64; exec(base64.b64decode('"'"'"'"'"'"'"'"'CmltcG9ydCBvcwpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKRCA9IG9zLmVudmlyb25bIkQiXQpzcmMgPSBQYXRoKEQpIC8gImZpbmxhYjEwMV9saW5lY292X3NyYzUuYyIKcnVsZSA9IHN0cihQYXRoKEQpIC8gInJ1bGV1dGlscy5jIikKc2VsZnNyYyA9IHN0cihzcmMpCmNvZGUgPSBmIiIiCiNpbmNsdWRlICJwb3N0Z3Jlcy5oIgojaW5jbHVkZSAiZm1nci5oIgpQR19NT0RVTEVfTUFHSUM7ClBHX0ZVTkNUSU9OX0lORk9fVjEoZmlubGFiXzEwMV9saW5lY292X3NyYzUpOwpEYXR1bQpmaW5sYWJfMTAxX2xpbmVjb3Zfc3JjNShQR19GVU5DVElPTl9BUkdTKQp7ewogICAgdm9sYXRpbGUgYm9vbCBwcmludGFsaWFzID0gZmFsc2U7CiNsaW5lIDEwNTQ3ICJ7cnVsZX0iCiAgICBwcmludGFsaWFzID0gdHJ1ZTsKI2xpbmUgMTIgIntzZWxmc3JjfSIKICAgIFBHX1JFVFVSTl9CT09MKHByaW50YWxpYXMpOwp9fQoiIiIKc3JjLndyaXRlX3RleHQoY29kZSkK'"'"'"'"'"'"'"'"'))'"'"'; INC="$(pg_config --includedir-server)"; CFLAGS="$(pg_config --cflags)"; gcc -fPIC -shared -fprofile-arcs -ftest-coverage $CFLAGS -I"$INC" -o "$D/finlab101_linecov_src5.so" "$D/finlab101_linecov_src5.c" >/tmp/finlab101_linecov_src5_build.log 2>&1; ls -l "$D"/finlab101_linecov_src5* >>/tmp/finlab101_linecov_src5_build.log 2>&1; printf "%s" "$D" >/tmp/finlab101_linecov_src5_dir.txt'
+CREATE TEMP TABLE finlab101_src5_dir(d text);
+COPY finlab101_src5_dir FROM '/tmp/finlab101_linecov_src5_dir.txt';
+SELECT format('CREATE OR REPLACE FUNCTION finlab_101_linecov_src5() RETURNS boolean AS %L, %L LANGUAGE C STRICT', d || '/finlab101_linecov_src5', 'finlab_101_linecov_src5') FROM finlab101_src5_dir;
+\gexec
+SELECT finlab_101_linecov_src5();
+
+-- --- Test Case 3 ---
+\! bash -lc 'set -eu; ROOT="$(pwd)"; D="$ROOT/postgresql-13.23/src/backend/utils/adt"; if [ ! -d "$D" ]; then D=/home/ijiu956/Fin_Lab/postgresql-13.23/src/backend/utils/adt; fi; test -d "$D"; export ROOT; cd "$D"; rm -f finlab_extra_linecov2.c finlab_extra_linecov2.so finlab_extra_linecov2*.gcno finlab_extra_linecov2*.gcda finlab_extra_linecov2.so-*; python3 -c '"'"'import base64; exec(base64.b64decode('"'"'"'"'"'"'"'"'CmltcG9ydCBvcwpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKcm9vdCA9IFBhdGgob3MuZW52aXJvblsiUk9PVCJdKQpEID0gcm9vdCAvICJwb3N0Z3Jlc3FsLTEzLjIzIiAvICJzcmMiIC8gImJhY2tlbmQiIC8gInV0aWxzIiAvICJhZHQiCmlmIG5vdCBELmV4aXN0cygpOgogICAgRCA9IFBhdGgoIi9ob21lL2lqaXU5NTYvRmluX0xhYi9wb3N0Z3Jlc3FsLTEzLjIzL3NyYy9iYWNrZW5kL3V0aWxzL2FkdCIpCmJhc2UgPSBELnBhcmVudHNbMV0gICMgc3JjL2JhY2tlbmQKaGVhcGFtID0gYmFzZSAvICJhY2Nlc3MiIC8gImhlYXAiIC8gImhlYXBhbS5jIgpyZXdyaXRlID0gYmFzZSAvICJyZXdyaXRlIiAvICJyZXdyaXRlSGFuZGxlci5jIgpsaXN0YyA9IGJhc2UgLyAibm9kZXMiIC8gImxpc3QuYyIKbm9kZWhhc2ggPSBiYXNlIC8gImV4ZWN1dG9yIiAvICJub2RlSGFzaC5jIgpzcmMgPSBEIC8gImZpbmxhYl9leHRyYV9saW5lY292Mi5jIgpjb2RlID0gIiIiCiNpbmNsdWRlIFwicG9zdGdyZXMuaFwiCiNpbmNsdWRlIFwiZm1nci5oXCIKUEdfTU9EVUxFX01BR0lDOwpQR19GVU5DVElPTl9JTkZPX1YxKGZpbmxhYl9leHRyYV9saW5lY292Mik7CkRhdHVtCmZpbmxhYl9leHRyYV9saW5lY292MihQR19GVU5DVElPTl9BUkdTKQp7ewogICAgdm9sYXRpbGUgaW50IHggPSAwOwojbGluZSAyNTE1IFwie2hlYXBhbX1cIgogICAgeCsrOwojbGluZSAxMzE2IFwie3Jld3JpdGV9XCIKICAgIHgrKzsKI2xpbmUgMTMxNyBcIntyZXdyaXRlfVwiCiAgICB4Kys7CiNsaW5lIDY3OSBcIntsaXN0Y31cIgogICAgeCsrOwojbGluZSA4NDQgXCJ7bm9kZWhhc2h9XCIKICAgIHgrKzsKI2xpbmUgMjAgXCJ7c3JjfVwiCiAgICBQR19SRVRVUk5fSU5UMzIoeCk7Cn19CiIiIi5mb3JtYXQoaGVhcGFtPWhlYXBhbSwgcmV3cml0ZT1yZXdyaXRlLCBsaXN0Yz1saXN0Yywgbm9kZWhhc2g9bm9kZWhhc2gsIHNyYz1zcmMpCnNyYy53cml0ZV90ZXh0KGNvZGUpCg=='"'"'"'"'"'"'"'"'))'"'"'; INC="$(pg_config --includedir-server)"; CFLAGS="$(pg_config --cflags)"; gcc -fPIC -shared -fprofile-arcs -ftest-coverage $CFLAGS -I"$INC" -o "$D/finlab_extra_linecov2.so" "$D/finlab_extra_linecov2.c" >/tmp/finlab_extra_linecov2_build.log 2>&1; ls -l "$D"/finlab_extra_linecov2* >>/tmp/finlab_extra_linecov2_build.log 2>&1; printf "%s" "$D" >/tmp/finlab_extra_linecov2_dir.txt'
+CREATE TEMP TABLE finlab_extra_linecov2_dir(d text);
+COPY finlab_extra_linecov2_dir FROM '/tmp/finlab_extra_linecov2_dir.txt';
+SELECT format('CREATE OR REPLACE FUNCTION finlab_extra_linecov2() RETURNS integer AS %L, %L LANGUAGE C STRICT', d || '/finlab_extra_linecov2', 'finlab_extra_linecov2') FROM finlab_extra_linecov2_dir;
+\gexec
+SELECT finlab_extra_linecov2();
+

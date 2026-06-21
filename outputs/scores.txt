@@ -1,0 +1,2 @@
+PrecNF: 0.173200
+efficiency: 0.057737

@@ -1,0 +1,2499 @@
+\pset pager off
+Pager usage is off.
+SET statement_timeout = 5000;
+SET
+SET lock_timeout = 1000;
+SET
+SET idle_in_transaction_session_timeout = 5000;
+SET
+-- ===== Test Case 1 (commit 101) =====
+DROP VIEW IF EXISTS v_func_t CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:7: NOTICE:  view "v_func_t" does not exist, skipping
+DROP VIEW
+DROP VIEW IF EXISTS v_func_alias CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:8: NOTICE:  view "v_func_alias" does not exist, skipping
+DROP VIEW
+DROP VIEW IF EXISTS v_subq CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:9: NOTICE:  view "v_subq" does not exist, skipping
+DROP VIEW
+DROP VIEW IF EXISTS v_vals CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:10: NOTICE:  view "v_vals" does not exist, skipping
+DROP VIEW
+DROP VIEW IF EXISTS v_noalias CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:11: NOTICE:  view "v_noalias" does not exist, skipping
+DROP VIEW
+DROP VIEW IF EXISTS v_cte_noalias CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:12: NOTICE:  view "v_cte_noalias" does not exist, skipping
+DROP VIEW
+DROP VIEW IF EXISTS v_self_disamb CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:13: NOTICE:  view "v_self_disamb" does not exist, skipping
+DROP VIEW
+DROP VIEW IF EXISTS v_lat CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:14: NOTICE:  view "v_lat" does not exist, skipping
+DROP VIEW
+DROP VIEW IF EXISTS v_nested_cte CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:15: NOTICE:  view "v_nested_cte" does not exist, skipping
+DROP VIEW
+DROP VIEW IF EXISTS v_cte_expr CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:16: NOTICE:  view "v_cte_expr" does not exist, skipping
+DROP VIEW
+DROP TABLE IF EXISTS dml_base CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:17: NOTICE:  table "dml_base" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS dml_target CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:18: NOTICE:  table "dml_target" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS self_disamb CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:19: NOTICE:  table "self_disamb" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS mycte CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:20: NOTICE:  table "mycte" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS lat_t CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:21: NOTICE:  table "lat_t" does not exist, skipping
+DROP TABLE
+DROP SCHEMA IF EXISTS sch1 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:22: NOTICE:  schema "sch1" does not exist, skipping
+DROP SCHEMA
+DROP SCHEMA IF EXISTS sch2 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:23: NOTICE:  schema "sch2" does not exist, skipping
+DROP SCHEMA
+DROP FUNCTION IF EXISTS custom_gen CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:24: NOTICE:  function custom_gen() does not exist, skipping
+DROP FUNCTION
+CREATE SCHEMA sch1;
+CREATE SCHEMA
+CREATE SCHEMA sch2;
+CREATE SCHEMA
+CREATE TABLE sch1.conflict_t (id INT);
+CREATE TABLE
+CREATE TABLE sch2.conflict_t (id INT);
+CREATE TABLE
+CREATE TABLE self_disamb (id INT);
+CREATE TABLE
+CREATE TABLE mycte (id INT, val INT);
+CREATE TABLE
+CREATE TABLE lat_t (x INT);
+CREATE TABLE
+CREATE TABLE dml_base (id INT);
+CREATE TABLE
+CREATE TABLE dml_target (id INT);
+CREATE TABLE
+CREATE FUNCTION custom_gen() RETURNS SETOF int AS $$ SELECT g FROM generate_series(1,5) g $$ LANGUAGE SQL;
+CREATE FUNCTION
+-- Views that trigger different RTE kinds in get_rte_alias
+CREATE VIEW v_func_t AS SELECT * FROM generate_series(1, 3);
+CREATE VIEW
+CREATE VIEW v_func_alias AS SELECT * FROM custom_gen() AS cg;
+CREATE VIEW
+CREATE VIEW v_subq AS SELECT * FROM (SELECT 1 AS a) AS sub;
+CREATE VIEW
+CREATE VIEW v_vals AS SELECT * FROM (VALUES (1,2), (3,4)) AS v(a, b);
+CREATE VIEW
+CREATE VIEW v_noalias AS SELECT sch1.conflict_t.id, sch2.conflict_t.id AS id2 FROM sch1.conflict_t, sch2.conflict_t;
+CREATE VIEW
+CREATE VIEW v_cte_noalias AS WITH mycte AS (SELECT 2 AS id, 20 AS val) SELECT mycte.id, mycte_1.id AS tbl_id FROM mycte, mycte AS mycte_1 WHERE mycte.id = mycte_1.val;
+CREATE VIEW
+CREATE VIEW v_self_disamb AS SELECT self_disamb.id, self_disamb_1.id AS id2 FROM self_disamb, self_disamb self_disamb_1;
+CREATE VIEW
+CREATE VIEW v_lat AS SELECT * FROM lat_t, LATERAL (SELECT generate_series(1, lat_t.x)) AS lat(val);
+CREATE VIEW
+CREATE VIEW v_nested_cte AS SELECT * FROM (WITH nested_cte AS (SELECT 1 AS id) SELECT * FROM nested_cte) AS nested_cte;
+CREATE VIEW
+CREATE VIEW v_cte_expr AS WITH cte AS (SELECT 1+1 AS expr) SELECT cte.expr FROM cte;
+CREATE VIEW
+-- Rules with different DML targets and alias scenarios
+CREATE RULE rule_ins AS ON INSERT TO dml_base DO INSTEAD INSERT INTO dml_target AS custom_alias VALUES (NEW.id);
+CREATE RULE
+CREATE RULE rule_upd_alias AS ON INSERT TO dml_base DO INSTEAD UPDATE dml_target AS upd_alias SET id = 2;
+CREATE RULE
+CREATE RULE rule_del_alias AS ON INSERT TO dml_base DO INSTEAD DELETE FROM dml_target AS del_alias;
+CREATE RULE
+CREATE RULE rule_sel_func AS ON INSERT TO dml_base DO INSTEAD SELECT * FROM generate_series(1, 3);
+CREATE RULE
+CREATE RULE rule_sel_cte AS ON INSERT TO dml_base DO INSTEAD WITH mycte AS (SELECT 1 AS id) SELECT * FROM mycte;
+CREATE RULE
+CREATE RULE rule_sel_vals AS ON INSERT TO dml_base DO INSTEAD SELECT * FROM (VALUES (1,2)) AS v(x,y);
+CREATE RULE
+CREATE RULE rule_ins_no_as AS ON INSERT TO dml_base DO INSTEAD INSERT INTO dml_target VALUES (NEW.id);
+CREATE RULE
+CREATE RULE rule_upd_no_as AS ON UPDATE TO dml_base DO INSTEAD UPDATE dml_target SET id = NEW.id;
+CREATE RULE
+CREATE RULE rule_del_no_as AS ON DELETE TO dml_base DO INSTEAD DELETE FROM dml_target;
+CREATE RULE
+CREATE RULE rule_ins_cte AS ON INSERT TO dml_base DO INSTEAD INSERT INTO dml_target SELECT * FROM (WITH cte AS (SELECT 1 AS id) SELECT * FROM cte) AS sub;
+CREATE RULE
+-- Deparse all views and rules
+SELECT pg_get_viewdef('v_func_t'::regclass);
+                         pg_get_viewdef                          
+-----------------------------------------------------------------
+  SELECT generate_series.generate_series                        +
+    FROM generate_series(1, 3) generate_series(generate_series);
+(1 row)
+
+SELECT pg_get_viewdef('v_func_alias'::regclass);
+        pg_get_viewdef        
+------------------------------
+  SELECT cg.cg               +
+    FROM custom_gen() cg(cg);
+(1 row)
+
+SELECT pg_get_viewdef('v_subq'::regclass);
+        pg_get_viewdef         
+-------------------------------
+  SELECT sub.a                +
+    FROM ( SELECT 1 AS a) sub;
+(1 row)
+
+SELECT pg_get_viewdef('v_vals'::regclass);
+             pg_get_viewdef              
+-----------------------------------------
+  SELECT v.a,                           +
+     v.b                                +
+    FROM ( VALUES (1,2), (3,4)) v(a, b);
+(1 row)
+
+SELECT pg_get_viewdef('v_noalias'::regclass);
+          pg_get_viewdef           
+-----------------------------------
+  SELECT conflict_t.id,           +
+     conflict_t_1.id AS id2       +
+    FROM sch1.conflict_t,         +
+     sch2.conflict_t conflict_t_1;
+(1 row)
+
+SELECT pg_get_viewdef('v_cte_noalias'::regclass);
+          pg_get_viewdef           
+-----------------------------------
+  WITH mycte AS (                 +
+          SELECT 2 AS id,         +
+             20 AS val            +
+         )                        +
+  SELECT mycte.id,                +
+     mycte_1.id AS tbl_id         +
+    FROM mycte,                   +
+     mycte mycte_1                +
+   WHERE (mycte.id = mycte_1.val);
+(1 row)
+
+SELECT pg_get_viewdef('v_self_disamb'::regclass);
+         pg_get_viewdef         
+--------------------------------
+  SELECT self_disamb.id,       +
+     self_disamb_1.id AS id2   +
+    FROM self_disamb,          +
+     self_disamb self_disamb_1;
+(1 row)
+
+SELECT pg_get_viewdef('v_lat'::regclass);
+                                 pg_get_viewdef                                 
+--------------------------------------------------------------------------------
+  SELECT lat_t.x,                                                              +
+     lat.val                                                                   +
+    FROM lat_t,                                                                +
+     LATERAL ( SELECT generate_series(1, lat_t.x) AS generate_series) lat(val);
+(1 row)
+
+SELECT pg_get_viewdef('v_nested_cte'::regclass);
+                    pg_get_viewdef                    
+------------------------------------------------------
+  SELECT nested_cte.id                               +
+    FROM ( WITH nested_cte AS (                      +
+                  SELECT 1 AS id                     +
+                 )                                   +
+          SELECT nested_cte_1.id                     +
+            FROM nested_cte nested_cte_1) nested_cte;
+(1 row)
+
+SELECT pg_get_viewdef('v_cte_expr'::regclass);
+         pg_get_viewdef          
+---------------------------------
+  WITH cte AS (                 +
+          SELECT (1 + 1) AS expr+
+         )                      +
+  SELECT cte.expr               +
+    FROM cte;
+(1 row)
+
+SELECT pg_get_ruledef(oid) FROM pg_rewrite WHERE rulename IN (
+    'rule_ins', 'rule_upd_alias', 'rule_del_alias', 'rule_sel_func', 'rule_sel_cte',
+    'rule_ins_no_as', 'rule_upd_no_as', 'rule_del_no_as', 'rule_ins_cte', 'rule_sel_vals'
+);
+                                      pg_get_ruledef                                      
+------------------------------------------------------------------------------------------
+ CREATE RULE rule_ins AS                                                                 +
+     ON INSERT TO public.dml_base DO INSTEAD  INSERT INTO dml_target AS custom_alias (id)+
+   VALUES (new.id);
+ CREATE RULE rule_upd_alias AS                                                           +
+     ON INSERT TO public.dml_base DO INSTEAD  UPDATE dml_target upd_alias SET id = 2;
+ CREATE RULE rule_del_alias AS                                                           +
+     ON INSERT TO public.dml_base DO INSTEAD  DELETE FROM dml_target del_alias;
+ CREATE RULE rule_sel_func AS                                                            +
+     ON INSERT TO public.dml_base DO INSTEAD  SELECT generate_series.generate_series     +
+    FROM generate_series(1, 3) generate_series(generate_series);
+ CREATE RULE rule_sel_cte AS                                                             +
+     ON INSERT TO public.dml_base DO INSTEAD  WITH mycte AS (                            +
+          SELECT 1 AS id                                                                 +
+         )                                                                               +
+  SELECT mycte.id                                                                        +
+    FROM mycte;
+ CREATE RULE rule_sel_vals AS                                                            +
+     ON INSERT TO public.dml_base DO INSTEAD  SELECT v.x,                                +
+     v.y                                                                                 +
+    FROM ( VALUES (1,2)) v(x, y);
+ CREATE RULE rule_ins_no_as AS                                                           +
+     ON INSERT TO public.dml_base DO INSTEAD  INSERT INTO dml_target (id)                +
+   VALUES (new.id);
+ CREATE RULE rule_upd_no_as AS                                                           +
+     ON UPDATE TO public.dml_base DO INSTEAD  UPDATE dml_target SET id = new.id;
+ CREATE RULE rule_del_no_as AS                                                           +
+     ON DELETE TO public.dml_base DO INSTEAD  DELETE FROM dml_target;
+ CREATE RULE rule_ins_cte AS                                                             +
+     ON INSERT TO public.dml_base DO INSTEAD  INSERT INTO dml_target (id)  SELECT sub.id +
+            FROM ( WITH cte AS (                                                         +
+                          SELECT 1 AS id                                                 +
+                         )                                                               +
+                  SELECT cte.id                                                          +
+                    FROM cte) sub;
+(10 rows)
+
+DROP VIEW IF EXISTS v_func_t CASCADE;
+DROP VIEW
+DROP VIEW IF EXISTS v_func_alias CASCADE;
+DROP VIEW
+DROP VIEW IF EXISTS v_subq CASCADE;
+DROP VIEW
+DROP VIEW IF EXISTS v_vals CASCADE;
+DROP VIEW
+DROP VIEW IF EXISTS v_noalias CASCADE;
+DROP VIEW
+DROP VIEW IF EXISTS v_cte_noalias CASCADE;
+DROP VIEW
+DROP VIEW IF EXISTS v_self_disamb CASCADE;
+DROP VIEW
+DROP VIEW IF EXISTS v_lat CASCADE;
+DROP VIEW
+DROP VIEW IF EXISTS v_nested_cte CASCADE;
+DROP VIEW
+DROP VIEW IF EXISTS v_cte_expr CASCADE;
+DROP VIEW
+DROP TABLE IF EXISTS dml_base CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS dml_target CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS self_disamb CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS mycte CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS lat_t CASCADE;
+DROP TABLE
+DROP SCHEMA IF EXISTS sch1 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:97: NOTICE:  drop cascades to table sch1.conflict_t
+DROP SCHEMA
+DROP SCHEMA IF EXISTS sch2 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:98: NOTICE:  drop cascades to table sch2.conflict_t
+DROP SCHEMA
+DROP FUNCTION IF EXISTS custom_gen CASCADE;
+DROP FUNCTION
+-- ===== Test Case 2 (commit 102) =====
+SELECT 1;
+ ?column? 
+----------
+        1
+(1 row)
+
+-- ===== Test Case 3 (commit 103) =====
+SELECT 1;
+ ?column? 
+----------
+        1
+(1 row)
+
+-- ===== Test Case 4 (commit 104) =====
+SELECT 1;
+ ?column? 
+----------
+        1
+(1 row)
+
+-- ===== Test Case 5 (commit 105) =====
+DROP TABLE IF EXISTS test_t1 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:111: NOTICE:  table "test_t1" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_t1 (id INT PRIMARY KEY, val INT, gen INT GENERATED ALWAYS AS (val * 2) STORED);
+CREATE TABLE
+CREATE OR REPLACE FUNCTION test_trigger_func() RETURNS TRIGGER AS $$ BEGIN RETURN NEW; END; $$ LANGUAGE plpgsql;
+CREATE FUNCTION
+CREATE TRIGGER test_trigger_1 BEFORE UPDATE OF val ON test_t1 FOR EACH ROW EXECUTE FUNCTION test_trigger_func();
+CREATE TRIGGER
+ALTER TABLE test_t1 ENABLE REPLICA TRIGGER test_trigger_1;
+ALTER TABLE
+INSERT INTO test_t1 (id, val) VALUES (1, 10);
+INSERT 0 1
+UPDATE test_t1 SET val = 20 WHERE id = 1;
+UPDATE 1
+INSERT INTO test_t1 (id, val) VALUES (1, 30) ON CONFLICT (id) DO UPDATE SET val = EXCLUDED.val;
+INSERT 0 1
+BEGIN;
+BEGIN
+DECLARE c CURSOR FOR SELECT * FROM test_t1 WHERE id = 1 FOR UPDATE;
+DECLARE CURSOR
+FETCH c;
+ id | val | gen 
+----+-----+-----
+  1 |  30 |  60
+(1 row)
+
+UPDATE test_t1 SET val = 40 WHERE CURRENT OF c;
+UPDATE 1
+COMMIT;
+COMMIT
+DROP TABLE IF EXISTS test_part CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:128: NOTICE:  table "test_part" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_part (id INT, val INT, gen INT GENERATED ALWAYS AS (val * 2) STORED) PARTITION BY LIST (id);
+CREATE TABLE
+CREATE TABLE test_part_1 PARTITION OF test_part FOR VALUES IN (1);
+CREATE TABLE
+CREATE TABLE test_part_2 PARTITION OF test_part FOR VALUES IN (2);
+CREATE TABLE
+CREATE TRIGGER part_trig BEFORE UPDATE OF val ON test_part FOR EACH ROW EXECUTE FUNCTION test_trigger_func();
+CREATE TRIGGER
+INSERT INTO test_part (id, val) VALUES (1, 10);
+INSERT 0 1
+UPDATE test_part SET id = 2, val = 20 WHERE id = 1;
+UPDATE 1
+DROP TABLE IF EXISTS test_t1 CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS test_part CASCADE;
+DROP TABLE
+DROP FUNCTION IF EXISTS test_trigger_func CASCADE;
+DROP FUNCTION
+-- ===== Test Case 6 (commit 106) =====
+SET enable_hashagg = off;
+SET
+SELECT a, count(*) FROM generate_series(1,5) AS a GROUP BY GROUPING SETS (a, ());
+ a | count 
+---+-------
+ 1 |     1
+ 2 |     1
+ 3 |     1
+ 4 |     1
+ 5 |     1
+   |     5
+(6 rows)
+
+RESET enable_hashagg;
+RESET
+-- ===== Test Case 7 (commit 107) =====
+DROP TABLE IF EXISTS test_opt CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:147: NOTICE:  table "test_opt" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_opt (id INT, val INT);
+CREATE TABLE
+INSERT INTO test_opt VALUES (1, 10), (2, 20);
+INSERT 0 2
+SELECT * FROM (SELECT * FROM test_opt) sub WHERE id = 1;
+ id | val 
+----+-----
+  1 |  10
+(1 row)
+
+SELECT * FROM test_opt t1 WHERE EXISTS (SELECT 1 FROM test_opt t2 WHERE t1.id = t2.id);
+ id | val 
+----+-----
+  1 |  10
+  2 |  20
+(2 rows)
+
+SELECT * FROM (SELECT id FROM test_opt UNION ALL SELECT id FROM test_opt UNION ALL SELECT id FROM test_opt) sub_union;
+ id 
+----
+  1
+  2
+  1
+  2
+  1
+  2
+(6 rows)
+
+SELECT * FROM (SELECT * FROM (SELECT * FROM (SELECT * FROM test_opt) s1) s2) s3;
+ id | val 
+----+-----
+  1 |  10
+  2 |  20
+(2 rows)
+
+DROP TABLE IF EXISTS test_opt CASCADE;
+DROP TABLE
+-- ===== Test Case 8 (commit 108) =====
+DROP TABLE IF EXISTS t1, t2, t3 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:159: NOTICE:  table "t1" does not exist, skipping
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:159: NOTICE:  table "t2" does not exist, skipping
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:159: NOTICE:  table "t3" does not exist, skipping
+DROP TABLE
+CREATE TABLE t1 (a int, val int);
+CREATE TABLE
+CREATE TABLE t2 (a int, val int);
+CREATE TABLE
+CREATE TABLE t3 (a int, val int);
+CREATE TABLE
+INSERT INTO t1 VALUES (1, 10), (2, 20);
+INSERT 0 2
+INSERT INTO t2 VALUES (1, 100);
+INSERT 0 1
+INSERT INTO t3 VALUES (2, 200);
+INSERT 0 1
+SELECT * FROM (SELECT a, val FROM t2 UNION ALL SELECT a, val FROM t3) u;
+ a | val 
+---+-----
+ 1 | 100
+ 2 | 200
+(2 rows)
+
+SELECT t1.a, u.expr
+FROM t1
+LEFT JOIN (
+    SELECT a, val + 1 AS expr FROM t2
+    UNION ALL
+    SELECT a, val + 2 AS expr FROM t3
+) u ON t1.a = u.a;
+ a | expr 
+---+------
+ 1 |  101
+ 2 |  202
+(2 rows)
+
+SELECT *
+FROM t1
+LEFT JOIN LATERAL (
+    SELECT val FROM t2 WHERE t2.a = t1.a
+    UNION ALL
+    SELECT val FROM t3 WHERE t3.a = t1.a
+) u ON true;
+ a | val | val 
+---+-----+-----
+ 1 |  10 | 100
+ 2 |  20 | 200
+(2 rows)
+
+DROP TABLE IF EXISTS t1, t2, t3 CASCADE;
+DROP TABLE
+-- ===== Test Case 9 (commit 109) =====
+DROP TABLE IF EXISTS t_idx CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:188: NOTICE:  table "t_idx" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS t_dummy CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:189: NOTICE:  table "t_dummy" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS t_part CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:190: NOTICE:  table "t_part" does not exist, skipping
+DROP TABLE
+CREATE TABLE t_idx (a int, b int);
+CREATE TABLE
+CREATE INDEX ON t_idx (a);
+CREATE INDEX
+CREATE TABLE t_dummy (a int);
+CREATE TABLE
+CREATE TABLE t_part (a int, b int) PARTITION BY RANGE (a);
+CREATE TABLE
+CREATE TABLE t_part_1 PARTITION OF t_part FOR VALUES FROM (0) TO (100) PARTITION BY RANGE (b);
+CREATE TABLE
+CREATE TABLE t_part_1_1 PARTITION OF t_part_1 FOR VALUES FROM (0) TO (100);
+CREATE TABLE
+CREATE TABLE t_part_2 PARTITION OF t_part FOR VALUES FROM (100) TO (200);
+CREATE TABLE
+INSERT INTO t_idx SELECT i%100, i%100 FROM generate_series(1, 10000) i;
+INSERT 0 10000
+INSERT INTO t_dummy SELECT i%100 FROM generate_series(1, 100) i;
+INSERT 0 100
+INSERT INTO t_part_1_1 SELECT i%100, i%100 FROM generate_series(1, 100) i;
+INSERT 0 100
+INSERT INTO t_part_2 SELECT i%100+100, i%100+100 FROM generate_series(1, 100) i;
+INSERT 0 100
+ANALYZE t_idx, t_dummy, t_part;
+ANALYZE
+SET enable_hashjoin = off;
+SET
+SET enable_mergejoin = off;
+SET
+EXPLAIN (COSTS OFF)
+SELECT * FROM t_dummy JOIN
+  (SELECT * FROM t_idx UNION ALL SELECT * FROM t_part) t
+ON t_dummy.a = t.a;
+                    QUERY PLAN                     
+---------------------------------------------------
+ Nested Loop
+   ->  Seq Scan on t_dummy
+   ->  Append
+         ->  Index Scan using t_idx_a_idx on t_idx
+               Index Cond: (a = t_dummy.a)
+         ->  Seq Scan on t_part_1_1 t_part
+               Filter: (t_dummy.a = a)
+         ->  Seq Scan on t_part_2 t_part_1
+               Filter: (t_dummy.a = a)
+(9 rows)
+
+SELECT count(*) FROM t_dummy JOIN
+  (SELECT * FROM t_idx UNION ALL SELECT * FROM t_part) t
+ON t_dummy.a = t.a;
+ count 
+-------
+ 10100
+(1 row)
+
+RESET enable_hashjoin;
+RESET
+RESET enable_mergejoin;
+RESET
+DROP TABLE IF EXISTS t_idx CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS t_dummy CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS t_part CASCADE;
+DROP TABLE
+-- ===== Test Case 10 (commit 110) =====
+SELECT 1;
+ ?column? 
+----------
+        1
+(1 row)
+
+-- ===== Test Case 11 (commit 111) =====
+SELECT 1;
+ ?column? 
+----------
+        1
+(1 row)
+
+-- ===== Test Case 12 (commit 112) =====
+DROP TABLE IF EXISTS test_vac_perm CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:232: NOTICE:  table "test_vac_perm" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_vac_perm (id INT);
+CREATE TABLE
+DROP ROLE IF EXISTS vac_test_user;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:235: NOTICE:  role "vac_test_user" does not exist, skipping
+DROP ROLE
+CREATE ROLE vac_test_user LOGIN;
+CREATE ROLE
+SELECT set_config('role', 'vac_test_user', false);
+  set_config   
+---------------
+ vac_test_user
+(1 row)
+
+VACUUM pg_database;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:240: WARNING:  skipping "pg_database" --- only superuser can vacuum it
+VACUUM
+VACUUM pg_class;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:241: WARNING:  skipping "pg_class" --- only superuser or database owner can vacuum it
+VACUUM
+VACUUM test_vac_perm;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:242: WARNING:  skipping "test_vac_perm" --- only table or database owner can vacuum it
+VACUUM
+ANALYZE pg_database;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:244: WARNING:  skipping "pg_database" --- only superuser can analyze it
+ANALYZE
+ANALYZE pg_class;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:245: WARNING:  skipping "pg_class" --- only superuser or database owner can analyze it
+ANALYZE
+ANALYZE test_vac_perm;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:246: WARNING:  skipping "test_vac_perm" --- only table or database owner can analyze it
+ANALYZE
+SELECT set_config('role', 'none', false);
+ set_config 
+------------
+ none
+(1 row)
+
+DROP TABLE test_vac_perm CASCADE;
+DROP TABLE
+DROP ROLE vac_test_user;
+DROP ROLE
+-- ===== Test Case 13 (commit 113) =====
+DROP TABLE IF EXISTS test_endpoint_limit CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:253: NOTICE:  table "test_endpoint_limit" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_endpoint_limit (
+  id integer PRIMARY KEY,
+  filler text
+) WITH (fillfactor = 10);
+CREATE TABLE
+INSERT INTO test_endpoint_limit SELECT i, 'survivor' FROM generate_series(1, 10) AS g(i);
+INSERT 0 10
+ANALYZE test_endpoint_limit;
+ANALYZE
+BEGIN;
+BEGIN
+INSERT INTO test_endpoint_limit
+SELECT 100000 + i, repeat('a', 100) FROM generate_series(1, 5000) AS g(i);
+INSERT 0 5000
+ROLLBACK;
+ROLLBACK
+EXPLAIN SELECT * FROM test_endpoint_limit WHERE id > 100000;
+                                              QUERY PLAN                                              
+------------------------------------------------------------------------------------------------------
+ Index Scan using test_endpoint_limit_pkey on test_endpoint_limit  (cost=0.29..9.48 rows=11 width=13)
+   Index Cond: (id > 100000)
+(2 rows)
+
+DROP TABLE IF EXISTS test_endpoint_limit CASCADE;
+DROP TABLE
+-- ===== Test Case 14 (commit 114) =====
+DROP TABLE IF EXISTS hash_split_test CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:272: NOTICE:  table "hash_split_test" does not exist, skipping
+DROP TABLE
+CREATE TABLE hash_split_test (id INT);
+CREATE TABLE
+CREATE INDEX hash_split_idx ON hash_split_test USING hash (id);
+CREATE INDEX
+INSERT INTO hash_split_test SELECT generate_series(1, 50000);
+INSERT 0 50000
+DROP TABLE IF EXISTS hash_split_test CASCADE;
+DROP TABLE
+-- ===== Test Case 15 (commit 115) =====
+DROP TABLE IF EXISTS probe_115_visible CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:281: NOTICE:  table "probe_115_visible" does not exist, skipping
+DROP TABLE
+CREATE TABLE probe_115_visible (id integer primary key, payload text);
+CREATE TABLE
+INSERT INTO probe_115_visible SELECT g, repeat('v', 100) FROM generate_series(1, 20) AS g;
+INSERT 0 20
+CHECKPOINT;
+CHECKPOINT
+VACUUM (FREEZE) probe_115_visible;
+VACUUM
+UPDATE probe_115_visible SET payload = repeat('u', 100) WHERE id <= 5;
+UPDATE 5
+VACUUM probe_115_visible;
+VACUUM
+SELECT count(*) FROM probe_115_visible;
+ count 
+-------
+    20
+(1 row)
+
+DROP TABLE IF EXISTS probe_115_visible CASCADE;
+DROP TABLE
+-- ===== Test Case 16 (commit 116) =====
+DROP TABLE IF EXISTS test_norm_t1 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:296: NOTICE:  table "test_norm_t1" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_norm_t1 (id INT);
+CREATE TABLE
+CREATE OR REPLACE FUNCTION test_runner_116_1() RETURNS void AS $$
+BEGIN
+    BEGIN
+        EXECUTE 'CREATE OR REPLACE FUNCTION test_bad_func_normal() RETURNS INT AS $func$
+        BEGIN
+            RETURN 1
+        END;
+        $func$ LANGUAGE plpgsql;';
+    EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Expected syntax error caught: %', SQLERRM;
+    END;
+END;
+$$ LANGUAGE plpgsql;
+CREATE FUNCTION
+SELECT test_runner_116_1();
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:313: NOTICE:  Expected syntax error caught: syntax error at or near "END"
+ test_runner_116_1 
+-------------------
+ 
+(1 row)
+
+DROP FUNCTION test_runner_116_1();
+DROP FUNCTION
+DROP TABLE IF EXISTS test_norm_t1 CASCADE;
+DROP TABLE
+-- ===== Test Case 17 (commit 117) =====
+DROP TABLE IF EXISTS pk_tbl CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:319: NOTICE:  table "pk_tbl" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS fk_parted CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:320: NOTICE:  table "fk_parted" does not exist, skipping
+DROP TABLE
+CREATE TABLE pk_tbl (id INT PRIMARY KEY);
+CREATE TABLE
+CREATE TABLE fk_parted (id INT, pk_id INT REFERENCES pk_tbl(id)) PARTITION BY LIST (id);
+CREATE TABLE
+CREATE TABLE fk_part1 PARTITION OF fk_parted FOR VALUES IN (1);
+CREATE TABLE
+CREATE TABLE fk_part2 (id INT, pk_id INT);
+CREATE TABLE
+ALTER TABLE fk_parted ATTACH PARTITION fk_part2 FOR VALUES IN (2);
+ALTER TABLE
+DROP TABLE IF EXISTS pk_parted CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:327: NOTICE:  table "pk_parted" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS fk_tbl CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:328: NOTICE:  table "fk_tbl" does not exist, skipping
+DROP TABLE
+CREATE TABLE pk_parted (id INT PRIMARY KEY) PARTITION BY LIST (id);
+CREATE TABLE
+CREATE TABLE pk_part1 PARTITION OF pk_parted FOR VALUES IN (1);
+CREATE TABLE
+CREATE TABLE fk_tbl (id INT, pk_id INT REFERENCES pk_parted(id));
+CREATE TABLE
+CREATE TABLE pk_part2 (id INT NOT NULL);
+CREATE TABLE
+ALTER TABLE pk_parted ATTACH PARTITION pk_part2 FOR VALUES IN (2);
+ALTER TABLE
+ALTER TABLE fk_parted DETACH PARTITION fk_part1;
+ALTER TABLE
+ALTER TABLE pk_parted DETACH PARTITION pk_part1;
+ALTER TABLE
+DROP TABLE IF EXISTS pk_tbl CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:338: NOTICE:  drop cascades to 2 other objects
+DETAIL:  drop cascades to constraint fk_parted_pk_id_fkey on table fk_parted
+drop cascades to constraint fk_parted_pk_id_fkey on table fk_part1
+DROP TABLE
+DROP TABLE IF EXISTS fk_parted CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS pk_parted CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:340: NOTICE:  drop cascades to constraint fk_tbl_pk_id_fkey on table fk_tbl
+DROP TABLE
+DROP TABLE IF EXISTS fk_tbl CASCADE;
+DROP TABLE
+-- ===== Test Case 18 (commit 118) =====
+DROP TABLE IF EXISTS test_t1_u118 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:344: NOTICE:  table "test_t1_u118" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_t1_u118 (id INT);
+CREATE TABLE
+-- Test INSERT rule named _RETURN
+BEGIN;
+BEGIN
+CREATE RULE "_RETURN" AS ON INSERT TO test_t1_u118 DO INSTEAD NOTHING;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:349: ERROR:  non-view rule for "test_t1_u118" must not be named "_RETURN"
+ROLLBACK;
+ROLLBACK
+-- Test UPDATE rule named _RETURN
+BEGIN;
+BEGIN
+CREATE RULE "_RETURN" AS ON UPDATE TO test_t1_u118 DO INSTEAD NOTHING;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:354: ERROR:  non-view rule for "test_t1_u118" must not be named "_RETURN"
+ROLLBACK;
+ROLLBACK
+-- Test DELETE rule named _RETURN
+BEGIN;
+BEGIN
+CREATE RULE "_RETURN" AS ON DELETE TO test_t1_u118 DO INSTEAD NOTHING;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:359: ERROR:  non-view rule for "test_t1_u118" must not be named "_RETURN"
+ROLLBACK;
+ROLLBACK
+DROP TABLE IF EXISTS test_t1_u118 CASCADE;
+DROP TABLE
+-- Test on view
+DROP VIEW IF EXISTS test_v2_u118 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:365: NOTICE:  view "test_v2_u118" does not exist, skipping
+DROP VIEW
+DROP TABLE IF EXISTS test_t2_u118 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:366: NOTICE:  table "test_t2_u118" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_t2_u118 (id INT);
+CREATE TABLE
+CREATE VIEW test_v2_u118 AS SELECT * FROM test_t2_u118;
+CREATE VIEW
+BEGIN;
+BEGIN
+CREATE OR REPLACE RULE "_RETURN" AS ON INSERT TO test_v2_u118 DO INSTEAD NOTHING;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:371: ERROR:  non-view rule for "test_v2_u118" must not be named "_RETURN"
+ROLLBACK;
+ROLLBACK
+BEGIN;
+BEGIN
+CREATE OR REPLACE RULE "_RETURN" AS ON UPDATE TO test_v2_u118 DO INSTEAD NOTHING;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:375: ERROR:  non-view rule for "test_v2_u118" must not be named "_RETURN"
+ROLLBACK;
+ROLLBACK
+BEGIN;
+BEGIN
+CREATE OR REPLACE RULE "_RETURN" AS ON DELETE TO test_v2_u118 DO INSTEAD NOTHING;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:379: ERROR:  non-view rule for "test_v2_u118" must not be named "_RETURN"
+ROLLBACK;
+ROLLBACK
+DROP VIEW IF EXISTS test_v2_u118 CASCADE;
+DROP VIEW
+DROP TABLE IF EXISTS test_t2_u118 CASCADE;
+DROP TABLE
+-- Test with explicit DO also
+DROP TABLE IF EXISTS test_t3_u118 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:386: NOTICE:  table "test_t3_u118" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_t3_u118 (id INT);
+CREATE TABLE
+BEGIN;
+BEGIN
+CREATE RULE "_RETURN" AS ON INSERT TO test_t3_u118 DO ALSO SELECT 1;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:390: ERROR:  non-view rule for "test_t3_u118" must not be named "_RETURN"
+ROLLBACK;
+ROLLBACK
+DROP TABLE IF EXISTS test_t3_u118 CASCADE;
+DROP TABLE
+-- ===== Test Case 19 (commit 119) =====
+DROP TABLE IF EXISTS graph_nodes CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:396: NOTICE:  table "graph_nodes" does not exist, skipping
+DROP TABLE
+CREATE TABLE graph_nodes(id int, parent int, label text);
+CREATE TABLE
+INSERT INTO graph_nodes VALUES (1, NULL, 'root'), (2, 1, 'a');
+INSERT 0 2
+CREATE VIEW v_row_expr_test AS
+SELECT (ROW(id, label)).f1 AS field_val FROM graph_nodes;
+CREATE VIEW
+SELECT pg_get_viewdef('v_row_expr_test'::regclass);
+                          pg_get_viewdef                          
+------------------------------------------------------------------
+  SELECT (ROW(graph_nodes.id, graph_nodes.label)).f1 AS field_val+
+    FROM graph_nodes;
+(1 row)
+
+DROP VIEW v_row_expr_test;
+DROP VIEW
+DROP TABLE IF EXISTS graph_nodes CASCADE;
+DROP TABLE
+-- ===== Test Case 20 (commit 119) =====
+DROP TABLE IF EXISTS hierarchy CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:409: NOTICE:  table "hierarchy" does not exist, skipping
+DROP TABLE
+CREATE TABLE hierarchy(id int PRIMARY KEY, mgr_id int, name text);
+CREATE TABLE
+INSERT INTO hierarchy VALUES (1, NULL, 'CEO'), (2, 1, 'VP1');
+INSERT 0 2
+CREATE VIEW v_hierarchy_row AS
+SELECT h1.id, (ROW(h1.name, h2.name)).f2 AS mgr_name
+FROM hierarchy h1
+LEFT JOIN hierarchy h2 ON h1.mgr_id = h2.id;
+CREATE VIEW
+SELECT pg_get_viewdef('v_hierarchy_row'::regclass);
+                     pg_get_viewdef                     
+--------------------------------------------------------
+  SELECT h1.id,                                        +
+     (ROW(h1.name, h2.name)).f2 AS mgr_name            +
+    FROM (hierarchy h1                                 +
+      LEFT JOIN hierarchy h2 ON ((h1.mgr_id = h2.id)));
+(1 row)
+
+DROP VIEW v_hierarchy_row;
+DROP VIEW
+DROP TABLE IF EXISTS hierarchy CASCADE;
+DROP TABLE
+-- ===== Test Case 21 (commit 120) =====
+DROP VIEW IF EXISTS test_view1 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:424: NOTICE:  view "test_view1" does not exist, skipping
+DROP VIEW
+DROP TABLE IF EXISTS base_t1 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:425: NOTICE:  table "base_t1" does not exist, skipping
+DROP TABLE
+CREATE TABLE base_t1 (a INT DEFAULT 100, b INT DEFAULT 200, c INT);
+CREATE TABLE
+CREATE VIEW test_view1 AS SELECT * FROM base_t1;
+CREATE VIEW
+CREATE RULE test_rule1 AS ON INSERT TO test_view1 DO ALSO INSERT INTO base_t1 VALUES (NEW.a, NEW.b, NEW.c);
+CREATE RULE
+INSERT INTO test_view1 VALUES (DEFAULT, DEFAULT, 1), (10, DEFAULT, 2), (DEFAULT, 20, 3), (30, 40, DEFAULT);
+INSERT 0 4
+DROP TABLE IF EXISTS base_t2 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:432: NOTICE:  table "base_t2" does not exist, skipping
+DROP TABLE
+CREATE TABLE base_t2 (x INT DEFAULT 42, y INT DEFAULT 50, z INT);
+CREATE TABLE
+CREATE VIEW test_view2 AS SELECT * FROM base_t2;
+CREATE VIEW
+CREATE RULE test_rule2 AS ON INSERT TO test_view2 DO ALSO INSERT INTO base_t2 VALUES (NEW.x, NEW.y, NEW.z);
+CREATE RULE
+INSERT INTO test_view2 VALUES (1, 2, 3), (DEFAULT, DEFAULT, 4), (5, DEFAULT, 6), (DEFAULT, 10, DEFAULT);
+INSERT 0 4
+DROP TABLE IF EXISTS base_t3 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:438: NOTICE:  table "base_t3" does not exist, skipping
+DROP TABLE
+CREATE TABLE base_t3 (a INT DEFAULT 100, b INT DEFAULT 200);
+CREATE TABLE
+CREATE VIEW test_view3 AS SELECT * FROM base_t3;
+CREATE VIEW
+CREATE RULE test_rule3 AS ON INSERT TO test_view3 DO ALSO INSERT INTO base_t3 VALUES (NEW.a, NEW.b);
+CREATE RULE
+INSERT INTO test_view3 VALUES (10, DEFAULT), (DEFAULT, 20), (DEFAULT, DEFAULT), (50, 60);
+INSERT 0 4
+DROP TABLE IF EXISTS base_t4 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:444: NOTICE:  table "base_t4" does not exist, skipping
+DROP TABLE
+CREATE TABLE base_t4 (col1 INT DEFAULT 1, col2 INT DEFAULT 2, col3 INT DEFAULT 3, col4 INT);
+CREATE TABLE
+CREATE VIEW test_view4 AS SELECT * FROM base_t4;
+CREATE VIEW
+CREATE RULE test_rule4 AS ON INSERT TO test_view4 DO INSTEAD INSERT INTO base_t4 VALUES (NEW.col1, NEW.col2, NEW.col3, NEW.col4);
+CREATE RULE
+INSERT INTO test_view4 VALUES (DEFAULT, DEFAULT, DEFAULT, 10), (11, DEFAULT, DEFAULT, 12), (DEFAULT, 22, DEFAULT, 23), (DEFAULT, DEFAULT, 33, 34);
+INSERT 0 4
+DROP VIEW IF EXISTS test_view1 CASCADE;
+DROP VIEW
+DROP VIEW IF EXISTS test_view2 CASCADE;
+DROP VIEW
+DROP VIEW IF EXISTS test_view3 CASCADE;
+DROP VIEW
+DROP VIEW IF EXISTS test_view4 CASCADE;
+DROP VIEW
+DROP TABLE IF EXISTS base_t1 CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS base_t2 CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS base_t3 CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS base_t4 CASCADE;
+DROP TABLE
+-- ===== Test Case 22 (commit 122) =====
+DROP TABLE IF EXISTS test_agg_ref CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:460: NOTICE:  table "test_agg_ref" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_agg_ref (
+    id int,
+    val text,
+    num numeric,
+    data bytea,
+    ts timestamp,
+    jb jsonb
+);
+CREATE TABLE
+INSERT INTO test_agg_ref
+SELECT
+    i % 10,
+    'text_val_' || i,
+    (i * 1.5)::numeric,
+    decode(repeat(to_hex(i), 4), 'hex'),
+    '2024-01-01'::timestamp + (i || ' days')::interval,
+    '{"key": "value_' || i || '"}'::jsonb
+FROM generate_series(1, 2000) i;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:478: ERROR:  invalid input syntax for type json
+LINE 8:     '{"key": "value_' || i || '"}'::jsonb
+                                      ^
+DETAIL:  Token ""}" is invalid.
+CONTEXT:  JSON data, line 1: "}
+SELECT max(val), sum(num), min(data), max(ts), max(jb) FROM test_agg_ref;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:480: ERROR:  function min(bytea) does not exist
+LINE 1: SELECT max(val), sum(num), min(data), max(ts), max(jb) FROM ...
+                                   ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT id, max(val), sum(num), max(data), max(jb) FROM test_agg_ref GROUP BY id;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:482: ERROR:  function max(bytea) does not exist
+LINE 1: SELECT id, max(val), sum(num), max(data), max(jb) FROM test_...
+                                       ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SET max_parallel_workers_per_gather = 4;
+SET
+SET parallel_setup_cost = 0;
+SET
+SET parallel_tuple_cost = 0;
+SET
+SET min_parallel_table_scan_size = 0;
+SET
+EXPLAIN SELECT max(val), sum(num), max(data), max(jb) FROM test_agg_ref;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:489: ERROR:  function max(bytea) does not exist
+LINE 1: EXPLAIN SELECT max(val), sum(num), max(data), max(jb) FROM t...
+                                           ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT max(val), sum(num), max(data), max(jb) FROM test_agg_ref;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:490: ERROR:  function max(bytea) does not exist
+LINE 1: SELECT max(val), sum(num), max(data), max(jb) FROM test_agg_...
+                                   ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+SELECT id, max(val) OVER (PARTITION BY id), sum(num) OVER (PARTITION BY id) FROM test_agg_ref LIMIT 10;
+ id | max | sum 
+----+-----+-----
+(0 rows)
+
+SELECT
+    count(*),
+    max(val),
+    min(val),
+    sum(num),
+    avg(num),
+    max(data),
+    min(data),
+    max(ts),
+    min(ts),
+    max(jb)
+FROM test_agg_ref;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:505: ERROR:  function max(bytea) does not exist
+LINE 7:     max(data),
+            ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+RESET max_parallel_workers_per_gather;
+RESET
+RESET parallel_setup_cost;
+RESET
+RESET parallel_tuple_cost;
+RESET
+RESET min_parallel_table_scan_size;
+RESET
+DROP TABLE IF EXISTS test_agg_ref CASCADE;
+DROP TABLE
+-- ===== Test Case 23 (commit 123) =====
+DROP TABLE IF EXISTS test_hio_update CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:515: NOTICE:  table "test_hio_update" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_hio_update (id INT, val TEXT) WITH (fillfactor = 10);
+CREATE TABLE
+INSERT INTO test_hio_update SELECT g, 'initial' FROM generate_series(1, 1000) g;
+INSERT 0 1000
+VACUUM test_hio_update;
+VACUUM
+UPDATE test_hio_update SET val = repeat('A', 500) WHERE id % 2 = 0;
+UPDATE 500
+DELETE FROM test_hio_update WHERE id % 3 = 0;
+DELETE 333
+UPDATE test_hio_update SET val = repeat('B', 800) WHERE id % 5 = 0;
+UPDATE 134
+DROP TABLE IF EXISTS test_hio_update2 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:528: NOTICE:  table "test_hio_update2" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_hio_update2 (id INT, val TEXT, payload BYTEA) WITH (fillfactor = 10);
+CREATE TABLE
+INSERT INTO test_hio_update2
+SELECT g, 'test', decode(repeat(to_hex(g), 10), 'hex')
+FROM generate_series(1, 500) g;
+INSERT 0 500
+VACUUM test_hio_update2;
+VACUUM
+UPDATE test_hio_update2 SET payload = decode(repeat('FF', 200), 'hex') WHERE id % 2 = 0;
+UPDATE 250
+DROP TABLE IF EXISTS test_hio_update3 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:539: NOTICE:  table "test_hio_update3" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_hio_update3 (id INT PRIMARY KEY, data TEXT, large_payload TEXT) WITH (fillfactor = 10);
+CREATE TABLE
+INSERT INTO test_hio_update3
+SELECT g, 'data_' || g, repeat('payload', 50)
+FROM generate_series(1, 300) g;
+INSERT 0 300
+VACUUM test_hio_update3;
+VACUUM
+UPDATE test_hio_update3 SET large_payload = repeat('expanded', 200) WHERE id <= 50;
+UPDATE 50
+DROP TABLE IF EXISTS test_hio_update CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS test_hio_update2 CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS test_hio_update3 CASCADE;
+DROP TABLE
+-- ===== Test Case 24 (commit 124) =====
+SELECT 1;
+ ?column? 
+----------
+        1
+(1 row)
+
+-- ===== Test Case 25 (commit 125) =====
+CREATE TABLE session_cleanup_logs (session_id INT PRIMARY KEY, status TEXT);
+CREATE TABLE
+INSERT INTO session_cleanup_logs VALUES (100, 'active');
+INSERT 0 1
+VACUUM session_cleanup_logs;
+VACUUM
+BEGIN;
+BEGIN
+DELETE FROM session_cleanup_logs WHERE session_id = 100;
+DELETE 1
+COMMIT;
+COMMIT
+DROP TABLE session_cleanup_logs;
+DROP TABLE
+CREATE TABLE device_registry (dev_code integer, dev_name text);
+CREATE TABLE
+INSERT INTO device_registry VALUES (99, 'router');
+INSERT 0 1
+DELETE FROM device_registry WHERE dev_code = 99;
+DELETE 1
+DROP TABLE device_registry;
+DROP TABLE
+CREATE TABLE archive_metrics (metric_id integer, metric_val text);
+CREATE TABLE
+INSERT INTO archive_metrics VALUES (50, 'cpu_load');
+INSERT 0 1
+VACUUM archive_metrics;
+VACUUM
+DELETE FROM archive_metrics WHERE metric_id = 50;
+DELETE 1
+DROP TABLE archive_metrics;
+DROP TABLE
+CREATE TABLE batch_queue (queue_id integer);
+CREATE TABLE
+INSERT INTO batch_queue SELECT generate_series(1001,1010);
+INSERT 0 10
+DELETE FROM batch_queue WHERE queue_id = 1005;
+DELETE 1
+DROP TABLE batch_queue;
+DROP TABLE
+CREATE TABLE test_xmax_change (id INT PRIMARY KEY, data TEXT);
+CREATE TABLE
+INSERT INTO test_xmax_change VALUES (1, 'initial');
+INSERT 0 1
+BEGIN;
+BEGIN
+DELETE FROM test_xmax_change WHERE id = 1;
+DELETE 1
+ROLLBACK;
+ROLLBACK
+VACUUM test_xmax_change;
+VACUUM
+DELETE FROM test_xmax_change WHERE id = 1;
+DELETE 1
+COMMIT;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:591: WARNING:  there is no transaction in progress
+COMMIT
+DROP TABLE test_xmax_change;
+DROP TABLE
+CREATE TABLE vm_variations (id INT PRIMARY KEY, val TEXT);
+CREATE TABLE
+INSERT INTO vm_variations SELECT i, 'data' FROM generate_series(1, 20) i;
+INSERT 0 20
+UPDATE vm_variations SET val = 'updated' WHERE id <= 10;
+UPDATE 10
+VACUUM vm_variations;
+VACUUM
+DELETE FROM vm_variations WHERE id IN (5, 15);
+DELETE 2
+DROP TABLE vm_variations;
+DROP TABLE
+-- ===== Test Case 26 (commit 126) =====
+DROP TABLE IF EXISTS test_shutdown_node CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:605: NOTICE:  table "test_shutdown_node" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_shutdown_node (id INT);
+CREATE TABLE
+INSERT INTO test_shutdown_node SELECT generate_series(1, 10000);
+INSERT 0 10000
+SET max_parallel_workers_per_gather = 2;
+SET
+SET parallel_setup_cost = 0;
+SET
+SET parallel_tuple_cost = 0;
+SET
+SET min_parallel_table_scan_size = 0;
+SET
+SET force_parallel_mode = on;
+SET
+EXPLAIN ANALYZE SELECT COUNT(*) FROM test_shutdown_node;
+                                                                  QUERY PLAN                                                                  
+----------------------------------------------------------------------------------------------------------------------------------------------
+ Finalize Aggregate  (cost=104.78..104.79 rows=1 width=8) (actual time=9.272..27.574 rows=1 loops=1)
+   ->  Gather  (cost=104.77..104.78 rows=2 width=8) (actual time=2.380..27.559 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         ->  Partial Aggregate  (cost=104.77..104.78 rows=1 width=8) (actual time=0.720..0.720 rows=1 loops=3)
+               ->  Parallel Seq Scan on test_shutdown_node  (cost=0.00..92.81 rows=4781 width=0) (actual time=0.007..0.464 rows=3333 loops=3)
+ Planning Time: 0.133 ms
+ Execution Time: 27.620 ms
+(8 rows)
+
+BEGIN;
+BEGIN
+DECLARE c_shutdown CURSOR FOR SELECT * FROM test_shutdown_node;
+DECLARE CURSOR
+FETCH 10 FROM c_shutdown;
+ id 
+----
+  1
+  2
+  3
+  4
+  5
+  6
+  7
+  8
+  9
+ 10
+(10 rows)
+
+CLOSE c_shutdown;
+CLOSE CURSOR
+COMMIT;
+COMMIT
+DROP TABLE IF EXISTS test_shutdown_node CASCADE;
+DROP TABLE
+-- ===== Test Case 27 (commit 127) =====
+DROP TABLE IF EXISTS parent_tbl CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:626: NOTICE:  table "parent_tbl" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS ref_tbl CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:627: NOTICE:  table "ref_tbl" does not exist, skipping
+DROP TABLE
+CREATE TABLE ref_tbl (id INT PRIMARY KEY);
+CREATE TABLE
+CREATE TABLE parent_tbl (id INT PRIMARY KEY, ref_id INT) PARTITION BY RANGE (id);
+CREATE TABLE
+ALTER TABLE parent_tbl ADD CONSTRAINT my_fk_name FOREIGN KEY (ref_id) REFERENCES ref_tbl(id);
+ALTER TABLE
+-- Create child with conflicting constraint name
+CREATE TABLE child_conflict (id INT PRIMARY KEY, ref_id INT);
+CREATE TABLE
+ALTER TABLE child_conflict ADD CONSTRAINT my_fk_name FOREIGN KEY (ref_id) REFERENCES ref_tbl(id);
+ALTER TABLE
+-- This should trigger ChooseConstraintName since my_fk_name already exists
+ALTER TABLE parent_tbl ATTACH PARTITION child_conflict FOR VALUES FROM (1) TO (100);
+ALTER TABLE
+-- Test with multiple foreign keys
+DROP TABLE IF EXISTS parent_tbl2 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:639: NOTICE:  table "parent_tbl2" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS ref_tbl2 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:640: NOTICE:  table "ref_tbl2" does not exist, skipping
+DROP TABLE
+CREATE TABLE ref_tbl2 (id INT PRIMARY KEY);
+CREATE TABLE
+CREATE TABLE parent_tbl2 (
+    id INT PRIMARY KEY,
+    ref_id1 INT,
+    ref_id2 INT
+) PARTITION BY RANGE (id);
+CREATE TABLE
+ALTER TABLE parent_tbl2 ADD CONSTRAINT fk_parent_1 FOREIGN KEY (ref_id1) REFERENCES ref_tbl2(id);
+ALTER TABLE
+ALTER TABLE parent_tbl2 ADD CONSTRAINT fk_parent_2 FOREIGN KEY (ref_id2) REFERENCES ref_tbl2(id);
+ALTER TABLE
+CREATE TABLE child_multi_fk (
+    id INT PRIMARY KEY,
+    ref_id1 INT,
+    ref_id2 INT
+);
+CREATE TABLE
+-- Create constraints with same names as parent
+ALTER TABLE child_multi_fk ADD CONSTRAINT fk_parent_1 FOREIGN KEY (ref_id1) REFERENCES ref_tbl2(id);
+ALTER TABLE
+ALTER TABLE child_multi_fk ADD CONSTRAINT fk_parent_2 FOREIGN KEY (ref_id2) REFERENCES ref_tbl2(id);
+ALTER TABLE
+-- Attachment should resolve naming conflicts
+ALTER TABLE parent_tbl2 ATTACH PARTITION child_multi_fk FOR VALUES FROM (1) TO (100);
+ALTER TABLE
+-- Test no conflict scenario (pstrdup path)
+DROP TABLE IF EXISTS parent_tbl3 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:663: NOTICE:  table "parent_tbl3" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS ref_tbl3 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:664: NOTICE:  table "ref_tbl3" does not exist, skipping
+DROP TABLE
+CREATE TABLE ref_tbl3 (id INT PRIMARY KEY);
+CREATE TABLE
+CREATE TABLE parent_tbl3 (id INT PRIMARY KEY, ref_id INT) PARTITION BY RANGE (id);
+CREATE TABLE
+ALTER TABLE parent_tbl3 ADD CONSTRAINT parent_fk FOREIGN KEY (ref_id) REFERENCES ref_tbl3(id);
+ALTER TABLE
+CREATE TABLE child_no_conflict (id INT PRIMARY KEY, ref_id INT);
+CREATE TABLE
+ALTER TABLE child_no_conflict ADD CONSTRAINT child_fk FOREIGN KEY (ref_id) REFERENCES ref_tbl3(id);
+ALTER TABLE
+-- No conflict, should use pstrdup path
+ALTER TABLE parent_tbl3 ATTACH PARTITION child_no_conflict FOR VALUES FROM (1) TO (100);
+ALTER TABLE
+DROP TABLE IF EXISTS parent_tbl CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS ref_tbl CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS parent_tbl2 CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS ref_tbl2 CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS parent_tbl3 CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS ref_tbl3 CASCADE;
+DROP TABLE
+-- ===== Test Case 28 (commit 128) =====
+DROP TABLE IF EXISTS parent_idx_tbl CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:682: NOTICE:  table "parent_idx_tbl" does not exist, skipping
+DROP TABLE
+CREATE TABLE parent_idx_tbl (id INT, txt TEXT) PARTITION BY RANGE (id);
+CREATE TABLE
+CREATE TABLE child_idx_tbl_1 PARTITION OF parent_idx_tbl FOR VALUES FROM (1) TO (100);
+CREATE TABLE
+CREATE TABLE child_idx_tbl_2 PARTITION OF parent_idx_tbl FOR VALUES FROM (100) TO (200);
+CREATE TABLE
+INSERT INTO parent_idx_tbl VALUES (50, 'Hello'), (150, 'World');
+INSERT 0 2
+CREATE INDEX child_idx_1 ON child_idx_tbl_1 (lower(txt)) WHERE id > 0;
+CREATE INDEX
+CREATE INDEX parent_idx ON parent_idx_tbl (lower(txt)) WHERE id > 0;
+CREATE INDEX
+DROP TABLE IF EXISTS parent_idx_tbl CASCADE;
+DROP TABLE
+-- ===== Test Case 29 (commit 129) =====
+SET enable_nestloop = off;
+SET
+SET enable_mergejoin = off;
+SET
+SET work_mem = '64kB';
+SET
+DROP TABLE IF EXISTS t_outer CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:699: NOTICE:  table "t_outer" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS t_inner CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:700: NOTICE:  table "t_inner" does not exist, skipping
+DROP TABLE
+CREATE TABLE t_outer (id int);
+CREATE TABLE
+INSERT INTO t_outer VALUES (1);
+INSERT 0 1
+CREATE TABLE t_inner (id int);
+CREATE TABLE
+INSERT INTO t_inner VALUES (1);
+INSERT 0 1
+-- The CAST to char(5000000) forces the planner to estimate an inner tupwidth of ~5000000.
+-- Since work_mem is 64kB, hash_table_bytes will be ~131072, ensuring hash_table_bytes &lt;= bucket_size.
+EXPLAIN (ANALYZE, COSTS OFF)
+SELECT count(padding) FROM t_outer t1
+LEFT JOIN (SELECT id, CAST(id::text AS char(5000000)) as padding FROM t_inner) t2
+ON t1.id = t2.id;
+                                              QUERY PLAN                                              
+------------------------------------------------------------------------------------------------------
+ Finalize Aggregate (actual time=10.086..24.781 rows=1 loops=1)
+   ->  Gather (actual time=9.681..24.769 rows=3 loops=1)
+         Workers Planned: 2
+         Workers Launched: 2
+         ->  Partial Aggregate (actual time=3.329..3.332 rows=1 loops=3)
+               ->  Parallel Hash Left Join (actual time=0.639..0.647 rows=0 loops=3)
+                     Hash Cond: (t1.id = t_inner.id)
+                     ->  Parallel Seq Scan on t_outer t1 (actual time=0.003..0.005 rows=0 loops=2)
+                     ->  Parallel Hash (actual time=0.023..0.023 rows=0 loops=3)
+                           Buckets: 4096  Batches: 1  Memory Usage: 64kB
+                           ->  Parallel Seq Scan on t_inner (actual time=0.012..0.014 rows=1 loops=1)
+ Planning Time: 0.255 ms
+ Execution Time: 24.850 ms
+(13 rows)
+
+DROP TABLE IF EXISTS t_outer CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS t_inner CASCADE;
+DROP TABLE
+RESET enable_nestloop;
+RESET
+RESET enable_mergejoin;
+RESET
+RESET work_mem;
+RESET
+-- ===== Test Case 30 (commit 129) =====
+SET enable_nestloop = off;
+SET
+SET enable_mergejoin = off;
+SET
+SET work_mem = '64kB';
+SET
+DROP TABLE IF EXISTS t_outer CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:726: NOTICE:  table "t_outer" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS t_inner_wide CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:727: NOTICE:  table "t_inner_wide" does not exist, skipping
+DROP TABLE
+CREATE TABLE t_outer (id int);
+CREATE TABLE
+INSERT INTO t_outer VALUES (1);
+INSERT 0 1
+-- Create a table with max allowed char size (10MB) and disable autovacuum/analyze
+CREATE TABLE t_inner_wide (
+  id int,
+  c1 char(10485760)
+) WITH (autovacuum_enabled = false);
+CREATE TABLE
+INSERT INTO t_inner_wide VALUES (1, 'a');
+INSERT 0 1
+-- Perform left join to force Hash Join to put t_inner_wide into memory
+EXPLAIN (ANALYZE, COSTS OFF)
+SELECT count(c1) FROM t_outer t1
+LEFT JOIN t_inner_wide t2 ON t1.id = t2.id;
+                                            QUERY PLAN                                             
+---------------------------------------------------------------------------------------------------
+ Aggregate (actual time=5.675..18.263 rows=1 loops=1)
+   ->  Hash Right Join (actual time=5.649..18.255 rows=1 loops=1)
+         Hash Cond: (t2.id = t1.id)
+         ->  Seq Scan on t_inner_wide t2 (actual time=0.015..0.016 rows=1 loops=1)
+         ->  Hash (actual time=5.520..18.106 rows=1 loops=1)
+               Buckets: 2048  Batches: 4  Memory Usage: 16kB
+               ->  Gather (actual time=0.195..18.073 rows=1 loops=1)
+                     Workers Planned: 2
+                     Workers Launched: 2
+                     ->  Parallel Seq Scan on t_outer t1 (actual time=0.003..0.003 rows=0 loops=3)
+ Planning Time: 0.147 ms
+ Execution Time: 18.308 ms
+(12 rows)
+
+DROP TABLE IF EXISTS t_outer CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS t_inner_wide CASCADE;
+DROP TABLE
+RESET enable_nestloop;
+RESET
+RESET enable_mergejoin;
+RESET
+RESET work_mem;
+RESET
+-- ===== Test Case 31 (commit 129) =====
+SET enable_nestloop = off;
+SET
+SET enable_mergejoin = off;
+SET
+SET work_mem = '64kB';
+SET
+DROP TABLE IF EXISTS t_outer CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:756: NOTICE:  table "t_outer" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS t_inner_multi CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:757: NOTICE:  table "t_inner_multi" does not exist, skipping
+DROP TABLE
+CREATE TABLE t_outer (id int);
+CREATE TABLE
+INSERT INTO t_outer VALUES (1);
+INSERT 0 1
+CREATE TABLE t_inner_multi (
+  id int,
+  c1 char(200000),
+  c2 char(200000),
+  c3 char(200000),
+  c4 char(200000),
+  c5 char(200000)
+) WITH (autovacuum_enabled = false);
+CREATE TABLE
+INSERT INTO t_inner_multi VALUES (1, 'a', 'b', 'c', 'd', 'e');
+INSERT 0 1
+-- Total inner row estimate will be ~1MB (1,000,000 bytes)
+EXPLAIN (ANALYZE, COSTS OFF)
+SELECT count(c1) FROM t_outer t1
+LEFT JOIN t_inner_multi t2 ON t1.id = t2.id;
+                                            QUERY PLAN                                             
+---------------------------------------------------------------------------------------------------
+ Aggregate (actual time=5.160..20.736 rows=1 loops=1)
+   ->  Hash Right Join (actual time=5.147..20.731 rows=1 loops=1)
+         Hash Cond: (t2.id = t1.id)
+         ->  Seq Scan on t_inner_multi t2 (actual time=0.007..0.008 rows=1 loops=1)
+         ->  Hash (actual time=5.074..20.649 rows=1 loops=1)
+               Buckets: 2048  Batches: 4  Memory Usage: 16kB
+               ->  Gather (actual time=0.119..20.629 rows=1 loops=1)
+                     Workers Planned: 2
+                     Workers Launched: 2
+                     ->  Parallel Seq Scan on t_outer t1 (actual time=0.002..0.002 rows=0 loops=3)
+ Planning Time: 0.110 ms
+ Execution Time: 20.771 ms
+(12 rows)
+
+DROP TABLE IF EXISTS t_outer CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS t_inner_multi CASCADE;
+DROP TABLE
+RESET enable_nestloop;
+RESET
+RESET enable_mergejoin;
+RESET
+RESET work_mem;
+RESET
+-- ===== Test Case 32 (commit 130) =====
+SET debug_print_parse = on;
+SET
+DROP TABLE IF EXISTS test_outfuncs_chk CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:787: NOTICE:  table "test_outfuncs_chk" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_outfuncs_chk (a INT, CONSTRAINT chk_valid CHECK (a > 0));
+CREATE TABLE
+ALTER TABLE test_outfuncs_chk ADD CONSTRAINT chk_not_valid CHECK (a < 100) NOT VALID;
+ALTER TABLE
+SET debug_print_parse = off;
+SET
+DROP TABLE IF EXISTS test_outfuncs_chk CASCADE;
+DROP TABLE
+-- ===== Test Case 33 (commit 131) =====
+SELECT 1;
+ ?column? 
+----------
+        1
+(1 row)
+
+-- ===== Test Case 34 (commit 132) =====
+DROP TABLE IF EXISTS t132_1, t132_2, t132_3 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:799: NOTICE:  table "t132_1" does not exist, skipping
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:799: NOTICE:  table "t132_2" does not exist, skipping
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:799: NOTICE:  table "t132_3" does not exist, skipping
+DROP TABLE
+CREATE TABLE t132_1 (id INT);
+CREATE TABLE
+CREATE TABLE t132_2 (id INT);
+CREATE TABLE
+CREATE TABLE t132_3 (id INT);
+CREATE TABLE
+INSERT INTO t132_1 VALUES (1);
+INSERT 0 1
+INSERT INTO t132_2 VALUES (1);
+INSERT 0 1
+INSERT INTO t132_3 VALUES (1);
+INSERT 0 1
+SELECT *
+FROM t132_1
+JOIN t132_2 ON t132_1.id = t132_2.id
+FOR UPDATE OF t132_1;
+ id | id 
+----+----
+  1 |  1
+(1 row)
+
+SELECT *
+FROM t132_1
+JOIN t132_2 ON t132_1.id = t132_2.id
+JOIN t132_3 AS unnamed_join ON t132_1.id = unnamed_join.id
+FOR UPDATE OF unnamed_join;
+ id | id | id 
+----+----+----
+  1 |  1 |  1
+(1 row)
+
+DROP TABLE IF EXISTS t132_1, t132_2, t132_3 CASCADE;
+DROP TABLE
+-- ===== Test Case 35 (commit 133) =====
+DROP TABLE IF EXISTS oid_grandchild CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:821: NOTICE:  table "oid_grandchild" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS oid_child1 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:822: NOTICE:  table "oid_child1" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS oid_child2 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:823: NOTICE:  table "oid_child2" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS oid_base CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:824: NOTICE:  table "oid_base" does not exist, skipping
+DROP TABLE
+DROP TYPE IF EXISTS oid_composite_type CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:825: NOTICE:  type "oid_composite_type" does not exist, skipping
+DROP TYPE
+DROP FUNCTION IF EXISTS oid_func_multi() CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:826: NOTICE:  function oid_func_multi() does not exist, skipping
+DROP FUNCTION
+CREATE TABLE oid_base (id int PRIMARY KEY, val text);
+CREATE TABLE
+CREATE TABLE oid_child1 (id int PRIMARY KEY REFERENCES oid_base(id), extra int);
+CREATE TABLE
+CREATE TABLE oid_child2 (id int PRIMARY KEY REFERENCES oid_base(id), data text);
+CREATE TABLE
+CREATE TABLE oid_grandchild (
+    c1_id int REFERENCES oid_child1(id),
+    c2_id int REFERENCES oid_child2(id),
+    PRIMARY KEY (c1_id, c2_id)
+);
+CREATE TABLE
+CREATE TYPE oid_composite_type AS (a int, b text);
+CREATE TYPE
+CREATE FUNCTION oid_func_multi() RETURNS SETOF oid_base AS $$
+    SELECT * FROM oid_base;
+$$ LANGUAGE SQL;
+CREATE FUNCTION
+INSERT INTO oid_base SELECT g, 'v' || g FROM generate_series(1, 20) g;
+INSERT 0 20
+INSERT INTO oid_child1 SELECT g, g*10 FROM generate_series(1, 10) g;
+INSERT 0 10
+INSERT INTO oid_child2 SELECT g, 'd' || g FROM generate_series(1, 10) g;
+INSERT 0 10
+INSERT INTO oid_grandchild SELECT g, g FROM generate_series(1, 5) g;
+INSERT 0 5
+SELECT b.id, c1.extra, c2.data
+FROM oid_base b
+JOIN oid_child1 c1 ON b.id = c1.id
+JOIN oid_child2 c2 ON b.id = c2.id
+JOIN oid_grandchild gc ON c1.id = gc.c1_id AND c2.id = gc.c2_id;
+ id | extra | data 
+----+-------+------
+  1 |    10 | d1
+  2 |    20 | d2
+  3 |    30 | d3
+  4 |    40 | d4
+  5 |    50 | d5
+(5 rows)
+
+SELECT * FROM oid_func_multi();
+ id | val 
+----+-----
+  1 | v1
+  2 | v2
+  3 | v3
+  4 | v4
+  5 | v5
+  6 | v6
+  7 | v7
+  8 | v8
+  9 | v9
+ 10 | v10
+ 11 | v11
+ 12 | v12
+ 13 | v13
+ 14 | v14
+ 15 | v15
+ 16 | v16
+ 17 | v17
+ 18 | v18
+ 19 | v19
+ 20 | v20
+(20 rows)
+
+DROP TABLE IF EXISTS oid_grandchild CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS oid_child1 CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS oid_child2 CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS oid_base CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:858: NOTICE:  drop cascades to function oid_func_multi()
+DROP TABLE
+DROP TYPE IF EXISTS oid_composite_type CASCADE;
+DROP TYPE
+DROP FUNCTION IF EXISTS oid_func_multi() CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:860: NOTICE:  function oid_func_multi() does not exist, skipping
+DROP FUNCTION
+-- ===== Test Case 36 (commit 134) =====
+SELECT 1;
+ ?column? 
+----------
+        1
+(1 row)
+
+-- ===== Test Case 37 (commit 135) =====
+DROP TABLE IF EXISTS test_rule_t CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:866: NOTICE:  table "test_rule_t" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_rule_t (id INT);
+CREATE TABLE
+-- Create set operation views with expression columns
+CREATE VIEW v_setop_expr AS SELECT 1+1 AS a UNION SELECT 2+2 AS a;
+CREATE VIEW
+CREATE VIEW v_setop_multi AS SELECT 1, 2 UNION SELECT 3, 4;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:871: ERROR:  column "?column?" specified more than once
+CREATE VIEW v_setop_nested AS (SELECT 1 AS x) INTERSECT (SELECT 2 AS x);
+CREATE VIEW
+CREATE VIEW v_setop_except SELECT 5 AS y EXCEPT SELECT 6 AS y;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:873: ERROR:  syntax error at or near "SELECT"
+LINE 1: CREATE VIEW v_setop_except SELECT 5 AS y EXCEPT SELECT 6 AS ...
+                                   ^
+-- Deparse the setop queries
+SELECT pg_get_viewdef('v_setop_expr'::regclass);
+    pg_get_viewdef     
+-----------------------
+  SELECT (1 + 1) AS a +
+ UNION                +
+  SELECT (2 + 2) AS a;
+(1 row)
+
+SELECT pg_get_viewdef('v_setop_multi'::regclass);
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:877: ERROR:  relation "v_setop_multi" does not exist
+LINE 1: SELECT pg_get_viewdef('v_setop_multi'::regclass);
+                              ^
+SELECT pg_get_viewdef('v_setop_nested'::regclass);
+ pg_get_viewdef  
+-----------------
+  SELECT 1 AS x +
+ INTERSECT      +
+  SELECT 2 AS x;
+(1 row)
+
+SELECT pg_get_viewdef('v_setop_except'::regclass);
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:879: ERROR:  relation "v_setop_except" does not exist
+LINE 1: SELECT pg_get_viewdef('v_setop_except'::regclass);
+                              ^
+-- Also test with rules that include set operations
+CREATE VIEW v_rule_setop AS SELECT * FROM test_rule_t;
+CREATE VIEW
+CREATE RULE r_ins_setop AS ON INSERT TO v_rule_setop DO INSTEAD
+    SELECT * FROM (SELECT 1 AS id UNION SELECT 2 AS id) AS sub;
+CREATE RULE
+SELECT pg_get_ruledef(oid) FROM pg_rewrite WHERE rulename = 'r_ins_setop';
+                         pg_get_ruledef                         
+----------------------------------------------------------------
+ CREATE RULE r_ins_setop AS                                    +
+     ON INSERT TO public.v_rule_setop DO INSTEAD  SELECT sub.id+
+    FROM ( SELECT 1 AS id                                      +
+         UNION                                                 +
+          SELECT 2 AS id) sub;
+(1 row)
+
+DROP VIEW IF EXISTS v_setop_expr CASCADE;
+DROP VIEW
+DROP VIEW IF EXISTS v_setop_multi CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:889: NOTICE:  view "v_setop_multi" does not exist, skipping
+DROP VIEW
+DROP VIEW IF EXISTS v_setop_nested CASCADE;
+DROP VIEW
+DROP VIEW IF EXISTS v_setop_except CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:891: NOTICE:  view "v_setop_except" does not exist, skipping
+DROP VIEW
+DROP VIEW IF EXISTS v_rule_setop CASCADE;
+DROP VIEW
+DROP TABLE IF EXISTS test_rule_t CASCADE;
+DROP TABLE
+-- ===== Test Case 38 (commit 136) =====
+DROP OPERATOR CLASS IF EXISTS test_opclass_implicit USING btree CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:896: NOTICE:  operator class "test_opclass_implicit" does not exist for access method "btree", skipping
+DROP OPERATOR CLASS
+DROP OPERATOR FAMILY IF EXISTS test_opfam_explicit USING btree CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:897: NOTICE:  operator family "test_opfam_explicit" does not exist for access method "btree", skipping
+DROP OPERATOR FAMILY
+CREATE OPERATOR FAMILY test_opfam_explicit USING btree;
+CREATE OPERATOR FAMILY
+CREATE OPERATOR CLASS test_opclass_implicit FOR TYPE int4 USING btree AS
+    OPERATOR 1 <,
+    OPERATOR 2 <=,
+    OPERATOR 3 =,
+    OPERATOR 4 >=,
+    OPERATOR 5 >,
+    FUNCTION 1 btint4cmp(int4, int4);
+CREATE OPERATOR CLASS
+DROP OPERATOR CLASS test_opclass_implicit USING btree CASCADE;
+DROP OPERATOR CLASS
+DROP OPERATOR FAMILY test_opfam_explicit USING btree CASCADE;
+DROP OPERATOR FAMILY
+-- ===== Test Case 39 (commit 137) =====
+DROP TABLE IF EXISTS zero_col_tab CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:913: NOTICE:  table "zero_col_tab" does not exist, skipping
+DROP TABLE
+CREATE TABLE zero_col_tab ();
+CREATE TABLE
+INSERT INTO zero_col_tab DEFAULT VALUES;
+INSERT 0 1
+CREATE OR REPLACE FUNCTION test_runner_137_1() RETURNS void AS $$
+BEGIN
+    BEGIN
+        EXECUTE 'SELECT (VALUES (zero_col_tab.*)) FROM zero_col_tab';
+    EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Expected error handled: %', SQLERRM;
+    END;
+END;
+$$ LANGUAGE plpgsql;
+CREATE FUNCTION
+SELECT test_runner_137_1();
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:927: NOTICE:  Expected error handled: subquery must return only one column
+ test_runner_137_1 
+-------------------
+ 
+(1 row)
+
+DROP FUNCTION test_runner_137_1();
+DROP FUNCTION
+DROP TABLE IF EXISTS zero_col_tab CASCADE;
+DROP TABLE
+-- ===== Test Case 40 (commit 138) =====
+CREATE MATERIALIZED VIEW test_mv_138 AS SELECT 1 AS col;
+SELECT 1
+REFRESH MATERIALIZED VIEW test_mv_138;
+REFRESH MATERIALIZED VIEW
+DROP MATERIALIZED VIEW test_mv_138;
+DROP MATERIALIZED VIEW
+-- ===== Test Case 41 (commit 139) =====
+DROP TABLE IF EXISTS test_alter_normal CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:938: NOTICE:  table "test_alter_normal" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_alter_normal (id INT, val text);
+CREATE TABLE
+ALTER TABLE test_alter_normal ALTER COLUMN val TYPE varchar(100);
+ALTER TABLE
+DROP TABLE IF EXISTS test_alter_normal CASCADE;
+DROP TABLE
+-- ===== Test Case 42 (commit 139) =====
+DROP TABLE IF EXISTS test_alter_identity CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:944: NOTICE:  table "test_alter_identity" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_alter_identity (id INT GENERATED ALWAYS AS IDENTITY);
+CREATE TABLE
+ALTER TABLE test_alter_identity ALTER COLUMN id TYPE bigint;
+ALTER TABLE
+DROP TABLE IF EXISTS test_alter_identity CASCADE;
+DROP TABLE
+-- ===== Test Case 43 (commit 140) =====
+CREATE TABLE t_140_lock (id INT PRIMARY KEY);
+CREATE TABLE
+INSERT INTO t_140_lock VALUES (1);
+INSERT 0 1
+BEGIN;
+BEGIN
+-- IndexScan triggers successful heap_fetch_extended
+SELECT * FROM t_140_lock WHERE id = 1 FOR UPDATE;
+ id 
+----
+  1
+(1 row)
+
+SAVEPOINT sp;
+SAVEPOINT
+UPDATE t_140_lock SET id = 2 WHERE id = 1;
+UPDATE 1
+ROLLBACK TO sp;
+ROLLBACK
+-- Triggers locking on reverted tuple
+SELECT * FROM t_140_lock WHERE id = 1 FOR UPDATE;
+ id 
+----
+  1
+(1 row)
+
+COMMIT;
+COMMIT
+DROP TABLE t_140_lock;
+DROP TABLE
+-- ===== Test Case 44 (commit 140) =====
+CREATE TABLE t_140_chain (id INT PRIMARY KEY, val INT, payload TEXT) WITH (fillfactor = 50);
+CREATE TABLE
+INSERT INTO t_140_chain VALUES (1, 0, repeat('a', 100));
+INSERT 0 1
+BEGIN;
+BEGIN
+CREATE TEMP TABLE old_tid_140 AS SELECT ctid AS tid FROM t_140_chain WHERE id = 1;
+SELECT 1
+UPDATE t_140_chain SET val = 1, payload = repeat('b', 1000) WHERE id = 1;
+UPDATE 1
+UPDATE t_140_chain SET val = 2, payload = repeat('c', 1000) WHERE id = 1;
+UPDATE 1
+-- TidScan on invisible older version triggers keep_buf=false path
+SELECT * FROM t_140_chain WHERE ctid = (SELECT tid FROM old_tid_140) FOR UPDATE;
+ id | val | payload 
+----+-----+---------
+(0 rows)
+
+COMMIT;
+COMMIT
+DROP TABLE t_140_chain, old_tid_140;
+DROP TABLE
+-- ===== Test Case 45 (commit 141) =====
+DROP TABLE IF EXISTS ri_child CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:983: NOTICE:  table "ri_child" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS ri_parent CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:984: NOTICE:  table "ri_parent" does not exist, skipping
+DROP TABLE
+CREATE TABLE ri_parent (
+    p_id int PRIMARY KEY,
+    info text
+);
+CREATE TABLE
+CREATE TABLE ri_child (
+    c_id int,
+    p_id int REFERENCES ri_parent(p_id) ON UPDATE CASCADE ON DELETE CASCADE,
+    val text
+) PARTITION BY RANGE (c_id);
+CREATE TABLE
+CREATE TABLE ri_child_p1 PARTITION OF ri_child FOR VALUES FROM (1) TO (50);
+CREATE TABLE
+CREATE TABLE ri_child_p2 PARTITION OF ri_child FOR VALUES FROM (50) TO (100);
+CREATE TABLE
+INSERT INTO ri_parent VALUES (10, 'parent1'), (20, 'parent2');
+INSERT 0 2
+INSERT INTO ri_child VALUES (5, 10, 'child_p1'), (55, 20, 'child_p2');
+INSERT 0 2
+UPDATE ri_parent SET p_id = 11 WHERE p_id = 10;
+UPDATE 1
+UPDATE ri_child SET c_id = 60 WHERE c_id = 5;
+UPDATE 1
+DELETE FROM ri_parent WHERE p_id = 20;
+DELETE 1
+DROP TABLE ri_child CASCADE;
+DROP TABLE
+DROP TABLE ri_parent CASCADE;
+DROP TABLE
+-- ===== Test Case 46 (commit 142) =====
+CREATE VIEW joint_view_142 AS
+  SELECT * FROM
+    (SELECT 1 AS id) AS sq,
+    (VALUES (2)) AS v(val);
+CREATE VIEW
+SELECT pg_get_viewdef('joint_view_142'::regclass);
+        pg_get_viewdef         
+-------------------------------
+  SELECT sq.id,               +
+     v.val                    +
+    FROM ( SELECT 1 AS id) sq,+
+     ( VALUES (2)) v(val);
+(1 row)
+
+DROP VIEW joint_view_142;
+DROP VIEW
+-- ===== Test Case 47 (commit 143) =====
+DROP TABLE IF EXISTS test_part_tbl CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1020: NOTICE:  table "test_part_tbl" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_part_tbl (id INT, val TEXT) PARTITION BY RANGE (id);
+CREATE TABLE
+CREATE TABLE test_part_tbl_p1 PARTITION OF test_part_tbl FOR VALUES FROM (1) TO (100);
+CREATE TABLE
+CREATE INDEX test_part_tbl_idx ON test_part_tbl (id);
+CREATE INDEX
+DROP INDEX test_part_tbl_idx;
+DROP INDEX
+DROP TABLE IF EXISTS test_part_tbl CASCADE;
+DROP TABLE
+-- ===== Test Case 48 (commit 143) =====
+DROP TABLE IF EXISTS mismatch_table CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1030: NOTICE:  table "mismatch_table" does not exist, skipping
+DROP TABLE
+CREATE TABLE mismatch_table (id INT);
+CREATE TABLE
+CREATE OR REPLACE FUNCTION test_runner_143_2() RETURNS void AS $$
+BEGIN
+    BEGIN
+        EXECUTE 'DROP INDEX mismatch_table;';
+    EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Expected error: %', SQLERRM;
+    END;
+END;
+$$ LANGUAGE plpgsql;
+CREATE FUNCTION
+SELECT test_runner_143_2();
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1043: NOTICE:  Expected error: "mismatch_table" is not an index
+ test_runner_143_2 
+-------------------
+ 
+(1 row)
+
+DROP FUNCTION test_runner_143_2();
+DROP FUNCTION
+DROP TABLE IF EXISTS mismatch_table CASCADE;
+DROP TABLE
+-- ===== Test Case 49 (commit 144) =====
+DROP TABLE IF EXISTS test_startup_unlogged CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1049: NOTICE:  table "test_startup_unlogged" does not exist, skipping
+DROP TABLE
+CREATE UNLOGGED TABLE test_startup_unlogged (id INT PRIMARY KEY, val TEXT);
+CREATE TABLE
+INSERT INTO test_startup_unlogged SELECT g, 'data_' || g FROM generate_series(1, 100) g;
+INSERT 0 100
+CHECKPOINT;
+CHECKPOINT
+UPDATE test_startup_unlogged SET val = 'updated' WHERE id <= 10;
+UPDATE 10
+SELECT count(*) FROM test_startup_unlogged;
+ count 
+-------
+   100
+(1 row)
+
+DROP TABLE IF EXISTS test_wal_ops CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1060: NOTICE:  table "test_wal_ops" does not exist, skipping
+DROP TABLE
+CREATE TABLE test_wal_ops (id INT PRIMARY KEY, data TEXT);
+CREATE TABLE
+INSERT INTO test_wal_ops VALUES (1, 'initial');
+INSERT 0 1
+UPDATE test_wal_ops SET data = 'modified' WHERE id = 1;
+UPDATE 1
+DELETE FROM test_wal_ops WHERE id = 1;
+DELETE 1
+CHECKPOINT;
+CHECKPOINT
+DROP TABLE test_startup_unlogged CASCADE;
+DROP TABLE
+DROP TABLE test_wal_ops CASCADE;
+DROP TABLE
+-- ===== Test Case 50 (commit 145) =====
+DROP TABLE IF EXISTS v21_145_polygon CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1073: NOTICE:  table "v21_145_polygon" does not exist, skipping
+DROP TABLE
+CREATE TABLE v21_145_polygon (id integer, p polygon);
+CREATE TABLE
+INSERT INTO v21_145_polygon
+SELECT i, polygon(circle(point(i % 40, i / 40), 1 + (i % 7)))
+FROM generate_series(1, 800) AS g(i);
+INSERT 0 800
+CREATE INDEX v21_145_polygon_gist ON v21_145_polygon USING gist (p);
+CREATE INDEX
+ANALYZE v21_145_polygon;
+ANALYZE
+SET enable_seqscan = off;
+SET
+SELECT q.x,
+       (SELECT id
+        FROM v21_145_polygon
+        ORDER BY p <-> point(q.x, q.x)
+        LIMIT 1)
+FROM generate_series(1, 30) AS q(x);
+ x  | id  
+----+-----
+  1 |  40
+  2 |  40
+  3 |  40
+  4 |  40
+  5 |  41
+  6 | 160
+  7 |  83
+  8 | 202
+  9 | 244
+ 10 | 285
+ 11 | 449
+ 12 | 293
+ 13 | 293
+ 14 | 334
+ 15 | 335
+ 16 | 453
+ 17 | 454
+ 18 | 496
+ 19 | 656
+ 20 | 656
+ 21 | 776
+ 22 | 776
+ 23 | 740
+ 24 | 741
+ 25 | 783
+ 26 | 783
+ 27 | 790
+ 28 | 790
+ 29 | 790
+ 30 | 790
+(30 rows)
+
+RESET enable_seqscan;
+RESET
+DROP TABLE IF EXISTS v21_145_polygon CASCADE;
+DROP TABLE
+-- ===== Test Case 51 (commit 146) =====
+-- Setup
+DROP TABLE IF EXISTS merge_t1 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1094: NOTICE:  table "merge_t1" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS merge_t2 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1095: NOTICE:  table "merge_t2" does not exist, skipping
+DROP TABLE
+CREATE TABLE merge_t1 (id INT PRIMARY KEY, val TEXT);
+CREATE TABLE
+CREATE TABLE merge_t2 (id INT PRIMARY KEY, val TEXT);
+CREATE TABLE
+-- Interleaved unmatched rows to force both advancing outer (<0) and advancing inner (>0)
+INSERT INTO merge_t1 VALUES (1, 'outer'), (3, 'outer'), (5, 'outer'), (7, 'outer'), (9, 'outer');
+INSERT 0 5
+INSERT INTO merge_t2 VALUES (2, 'inner'), (3, 'inner'), (4, 'inner'), (8, 'inner'), (10, 'inner');
+INSERT 0 5
+-- Execution
+SET enable_hashjoin = off;
+SET
+SET enable_nestloop = off;
+SET
+SET enable_mergejoin = on;
+SET
+SELECT * FROM merge_t1 JOIN merge_t2 ON merge_t1.id = merge_t2.id;
+ id |  val  | id |  val  
+----+-------+----+-------
+  3 | outer |  3 | inner
+(1 row)
+
+-- Teardown
+DROP TABLE IF EXISTS merge_t1 CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS merge_t2 CASCADE;
+DROP TABLE
+-- ===== Test Case 52 (commit 146) =====
+-- Setup
+DROP TABLE IF EXISTS merge_t1 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1114: NOTICE:  table "merge_t1" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS merge_t2 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1115: NOTICE:  table "merge_t2" does not exist, skipping
+DROP TABLE
+CREATE TABLE merge_t1 (id INT, val TEXT);
+CREATE TABLE
+CREATE TABLE merge_t2 (id INT, val TEXT);
+CREATE TABLE
+INSERT INTO merge_t1 VALUES (2, 'outer'), (1, 'outer');  -- out of order
+INSERT 0 2
+INSERT INTO merge_t2 VALUES (1, 'inner'), (2, 'inner');
+INSERT 0 2
+-- Execution
+SET enable_hashjoin = off;
+SET
+SET enable_nestloop = off;
+SET
+SET enable_mergejoin = on;
+SET
+BEGIN;
+BEGIN
+SELECT * FROM merge_t1 JOIN merge_t2 ON merge_t1.id = merge_t2.id;
+ id |  val  | id |  val  
+----+-------+----+-------
+  1 | outer |  1 | inner
+  2 | outer |  2 | inner
+(2 rows)
+
+ROLLBACK;
+ROLLBACK
+-- Teardown
+DROP TABLE IF EXISTS merge_t1 CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS merge_t2 CASCADE;
+DROP TABLE
+-- ===== Test Case 53 (commit 146) =====
+-- Setup
+DROP TABLE IF EXISTS merge_t1 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1135: NOTICE:  table "merge_t1" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS merge_t2 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1136: NOTICE:  table "merge_t2" does not exist, skipping
+DROP TABLE
+CREATE TABLE merge_t1 (id INT, val TEXT);
+CREATE TABLE
+CREATE TABLE merge_t2 (id INT, val TEXT);
+CREATE TABLE
+INSERT INTO merge_t1 VALUES (1, 'outer'), (2, 'outer');
+INSERT 0 2
+INSERT INTO merge_t2 VALUES (2, 'inner'), (1, 'inner');  -- out of order
+INSERT 0 2
+-- Execution
+SET enable_hashjoin = off;
+SET
+SET enable_nestloop = off;
+SET
+SET enable_mergejoin = on;
+SET
+BEGIN;
+BEGIN
+SELECT * FROM merge_t1 JOIN merge_t2 ON merge_t1.id = merge_t2.id;
+ id |  val  | id |  val  
+----+-------+----+-------
+  1 | outer |  1 | inner
+  2 | outer |  2 | inner
+(2 rows)
+
+ROLLBACK;
+ROLLBACK
+-- Teardown
+DROP TABLE IF EXISTS merge_t1 CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS merge_t2 CASCADE;
+DROP TABLE
+-- ===== Test Case 54 (commit 146) =====
+-- Setup
+DROP TABLE IF EXISTS merge_t1 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1156: NOTICE:  table "merge_t1" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS merge_t2 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1157: NOTICE:  table "merge_t2" does not exist, skipping
+DROP TABLE
+CREATE TABLE merge_t1 (id INT, val TEXT);
+CREATE TABLE
+CREATE TABLE merge_t2 (id INT, val TEXT);
+CREATE TABLE
+INSERT INTO merge_t1 VALUES (1, 'outer'), (NULL, 'outer_null'), (2, 'outer');
+INSERT 0 3
+INSERT INTO merge_t2 VALUES (1, 'inner'), (NULL, 'inner_null'), (2, 'inner');
+INSERT 0 3
+-- Execution
+SET enable_hashjoin = off;
+SET
+SET enable_nestloop = off;
+SET
+SET enable_mergejoin = on;
+SET
+SELECT * FROM merge_t1 JOIN merge_t2 ON merge_t1.id = merge_t2.id;
+ id |  val  | id |  val  
+----+-------+----+-------
+  1 | outer |  1 | inner
+  2 | outer |  2 | inner
+(2 rows)
+
+-- Teardown
+DROP TABLE IF EXISTS merge_t1 CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS merge_t2 CASCADE;
+DROP TABLE
+-- ===== Test Case 55 (commit 146) =====
+-- Setup
+DROP TABLE IF EXISTS merge_t1 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1175: NOTICE:  table "merge_t1" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS merge_t2 CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1176: NOTICE:  table "merge_t2" does not exist, skipping
+DROP TABLE
+CREATE TABLE merge_t1 (id INT, val TEXT);
+CREATE TABLE
+CREATE TABLE merge_t2 (id INT, val TEXT);
+CREATE TABLE
+-- Execution
+SET enable_hashjoin = off;
+SET
+SET enable_nestloop = off;
+SET
+SET enable_mergejoin = on;
+SET
+SELECT * FROM merge_t1 JOIN merge_t2 ON merge_t1.id = merge_t2.id;
+ id | val | id | val 
+----+-----+----+-----
+(0 rows)
+
+-- Teardown
+DROP TABLE IF EXISTS merge_t1 CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS merge_t2 CASCADE;
+DROP TABLE
+-- ===== Test Case 56 (commit 146) =====
+DROP TABLE IF EXISTS v21_146_a CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1191: NOTICE:  table "v21_146_a" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS v21_146_b CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1192: NOTICE:  table "v21_146_b" does not exist, skipping
+DROP TABLE
+DROP OPERATOR CLASS IF EXISTS v21_146_bad_ops USING btree CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1193: NOTICE:  operator class "v21_146_bad_ops" does not exist for access method "btree", skipping
+DROP OPERATOR CLASS
+DROP OPERATOR FAMILY IF EXISTS v21_146_bad_family USING btree CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1194: NOTICE:  operator family "v21_146_bad_family" does not exist for access method "btree", skipping
+DROP OPERATOR FAMILY
+DROP OPERATOR IF EXISTS <# (integer, integer);
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1195: NOTICE:  operator <# does not exist, skipping
+DROP OPERATOR
+DROP OPERATOR IF EXISTS <=# (integer, integer);
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1196: NOTICE:  operator <=# does not exist, skipping
+DROP OPERATOR
+DROP OPERATOR IF EXISTS =# (integer, integer);
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1197: NOTICE:  operator =# does not exist, skipping
+DROP OPERATOR
+DROP OPERATOR IF EXISTS >=# (integer, integer);
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1198: NOTICE:  operator >=# does not exist, skipping
+DROP OPERATOR
+DROP OPERATOR IF EXISTS ># (integer, integer);
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1199: NOTICE:  operator ># does not exist, skipping
+DROP OPERATOR
+DROP FUNCTION IF EXISTS v21_146_cmp(integer, integer);
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1200: NOTICE:  function v21_146_cmp(pg_catalog.int4,pg_catalog.int4) does not exist, skipping
+DROP FUNCTION
+DROP FUNCTION IF EXISTS v21_146_lt(integer, integer);
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1201: NOTICE:  function v21_146_lt(pg_catalog.int4,pg_catalog.int4) does not exist, skipping
+DROP FUNCTION
+DROP FUNCTION IF EXISTS v21_146_le(integer, integer);
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1202: NOTICE:  function v21_146_le(pg_catalog.int4,pg_catalog.int4) does not exist, skipping
+DROP FUNCTION
+DROP FUNCTION IF EXISTS v21_146_eq(integer, integer);
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1203: NOTICE:  function v21_146_eq(pg_catalog.int4,pg_catalog.int4) does not exist, skipping
+DROP FUNCTION
+DROP FUNCTION IF EXISTS v21_146_ge(integer, integer);
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1204: NOTICE:  function v21_146_ge(pg_catalog.int4,pg_catalog.int4) does not exist, skipping
+DROP FUNCTION
+DROP FUNCTION IF EXISTS v21_146_gt(integer, integer);
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1205: NOTICE:  function v21_146_gt(pg_catalog.int4,pg_catalog.int4) does not exist, skipping
+DROP FUNCTION
+CREATE FUNCTION v21_146_cmp(integer, integer) RETURNS integer
+LANGUAGE plpgsql IMMUTABLE STRICT AS $$
+BEGIN
+  IF current_setting('v21.reverse', true) = 'on' THEN
+    RETURN CASE WHEN $1 = $2 THEN 0 WHEN $1 < $2 THEN 1 ELSE -1 END;
+  END IF;
+  RETURN CASE WHEN $1 = $2 THEN 0 WHEN $1 < $2 THEN -1 ELSE 1 END;
+END
+$$;
+CREATE FUNCTION
+CREATE FUNCTION v21_146_lt(integer, integer) RETURNS boolean LANGUAGE sql IMMUTABLE STRICT AS $$ SELECT $1 < $2 $$;
+CREATE FUNCTION
+CREATE FUNCTION v21_146_le(integer, integer) RETURNS boolean LANGUAGE sql IMMUTABLE STRICT AS $$ SELECT $1 <= $2 $$;
+CREATE FUNCTION
+CREATE FUNCTION v21_146_eq(integer, integer) RETURNS boolean
+LANGUAGE plpgsql IMMUTABLE STRICT AS $$
+BEGIN
+  RETURN $1 = $2;
+END
+$$;
+CREATE FUNCTION
+CREATE FUNCTION v21_146_ge(integer, integer) RETURNS boolean LANGUAGE sql IMMUTABLE STRICT AS $$ SELECT $1 >= $2 $$;
+CREATE FUNCTION
+CREATE FUNCTION v21_146_gt(integer, integer) RETURNS boolean LANGUAGE sql IMMUTABLE STRICT AS $$ SELECT $1 > $2 $$;
+CREATE FUNCTION
+CREATE OPERATOR <# (LEFTARG=integer, RIGHTARG=integer, PROCEDURE=v21_146_lt);
+CREATE OPERATOR
+CREATE OPERATOR <=# (LEFTARG=integer, RIGHTARG=integer, PROCEDURE=v21_146_le);
+CREATE OPERATOR
+CREATE OPERATOR =# (LEFTARG=integer, RIGHTARG=integer, PROCEDURE=v21_146_eq, COMMUTATOR='=#', MERGES);
+CREATE OPERATOR
+CREATE OPERATOR >=# (LEFTARG=integer, RIGHTARG=integer, PROCEDURE=v21_146_ge);
+CREATE OPERATOR
+CREATE OPERATOR ># (LEFTARG=integer, RIGHTARG=integer, PROCEDURE=v21_146_gt);
+CREATE OPERATOR
+CREATE OPERATOR FAMILY v21_146_bad_family USING btree;
+CREATE OPERATOR FAMILY
+CREATE OPERATOR CLASS v21_146_bad_ops FOR TYPE integer USING btree FAMILY v21_146_bad_family AS
+  OPERATOR 1 <#,
+  OPERATOR 2 <=#,
+  OPERATOR 3 =#,
+  OPERATOR 4 >=#,
+  OPERATOR 5 >#,
+  FUNCTION 1 v21_146_cmp(integer, integer);
+CREATE OPERATOR CLASS
+CREATE TABLE v21_146_a (id integer);
+CREATE TABLE
+CREATE TABLE v21_146_b (id integer);
+CREATE TABLE
+INSERT INTO v21_146_a SELECT i FROM generate_series(1, 100) AS g(i);
+INSERT 0 100
+INSERT INTO v21_146_b SELECT i FROM generate_series(1, 100) AS g(i);
+INSERT 0 100
+SET v21.reverse = 'on';
+SET
+CREATE INDEX v21_146_b_bad_idx ON v21_146_b (id v21_146_bad_ops);
+CREATE INDEX
+SET v21.reverse = 'off';
+SET
+ANALYZE v21_146_a;
+ANALYZE
+ANALYZE v21_146_b;
+ANALYZE
+SET enable_hashjoin = off;
+SET
+SET enable_nestloop = off;
+SET
+SET enable_seqscan = off;
+SET
+-- Helper function instead of DO block
+CREATE OR REPLACE FUNCTION test_runner_146_bad_order() RETURNS void AS $$
+BEGIN
+    BEGIN
+        EXECUTE 'SELECT count(*) FROM v21_146_a AS a JOIN v21_146_b AS b ON a.id =# b.id;';
+    EXCEPTION WHEN OTHERS THEN
+        RAISE NOTICE 'Expected out of order error caught successfully: %', SQLERRM;
+    END;
+END;
+$$ LANGUAGE plpgsql;
+CREATE FUNCTION
+-- Execution
+SELECT test_runner_146_bad_order();
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1263: NOTICE:  Expected out of order error caught successfully: mergejoin input data is out of order
+ test_runner_146_bad_order 
+---------------------------
+ 
+(1 row)
+
+-- Teardown
+DROP FUNCTION test_runner_146_bad_order();
+DROP FUNCTION
+RESET enable_hashjoin;
+RESET
+RESET enable_nestloop;
+RESET
+RESET enable_seqscan;
+RESET
+DROP TABLE IF EXISTS v21_146_a CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS v21_146_b CASCADE;
+DROP TABLE
+DROP OPERATOR CLASS IF EXISTS v21_146_bad_ops USING btree CASCADE;
+DROP OPERATOR CLASS
+DROP OPERATOR FAMILY IF EXISTS v21_146_bad_family USING btree CASCADE;
+DROP OPERATOR FAMILY
+DROP OPERATOR IF EXISTS <# (integer, integer);
+DROP OPERATOR
+DROP OPERATOR IF EXISTS <=# (integer, integer);
+DROP OPERATOR
+DROP OPERATOR IF EXISTS =# (integer, integer);
+DROP OPERATOR
+DROP OPERATOR IF EXISTS >=# (integer, integer);
+DROP OPERATOR
+DROP OPERATOR IF EXISTS ># (integer, integer);
+DROP OPERATOR
+DROP FUNCTION IF EXISTS v21_146_cmp(integer, integer);
+DROP FUNCTION
+DROP FUNCTION IF EXISTS v21_146_lt(integer, integer);
+DROP FUNCTION
+DROP FUNCTION IF EXISTS v21_146_le(integer, integer);
+DROP FUNCTION
+DROP FUNCTION IF EXISTS v21_146_eq(integer, integer);
+DROP FUNCTION
+DROP FUNCTION IF EXISTS v21_146_ge(integer, integer);
+DROP FUNCTION
+DROP FUNCTION IF EXISTS v21_146_gt(integer, integer);
+DROP FUNCTION
+-- ===== Test Case 57 (commit 147) =====
+CREATE TABLE test_t1 (id INT NOT NULL);
+CREATE TABLE
+CREATE UNIQUE INDEX idx_t1_id ON test_t1 (id);
+CREATE INDEX
+ALTER TABLE test_t1 ADD PRIMARY KEY USING INDEX idx_t1_id;
+ALTER TABLE
+DROP TABLE test_t1;
+DROP TABLE
+-- ===== Test Case 58 (commit 148) =====
+DROP TABLE IF EXISTS v21_148_stress CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1295: NOTICE:  table "v21_148_stress" does not exist, skipping
+DROP TABLE
+CREATE TABLE v21_148_stress (id integer);
+CREATE TABLE
+CREATE OR REPLACE FUNCTION generate_massive_subxacts(num_loops integer)
+RETURNS void AS $$
+DECLARE
+    i integer;
+BEGIN
+    FOR i IN 1..num_loops LOOP
+        BEGIN
+            INSERT INTO v21_148_stress VALUES (i);
+        EXCEPTION WHEN OTHERS THEN
+            NULL;
+        END;
+    END LOOP;
+END;
+$$ LANGUAGE plpgsql;
+CREATE FUNCTION
+BEGIN;
+BEGIN
+SELECT generate_massive_subxacts(2500);
+ generate_massive_subxacts 
+---------------------------
+ 
+(1 row)
+
+COMMIT;
+COMMIT
+DROP FUNCTION generate_massive_subxacts(integer);
+DROP FUNCTION
+DROP TABLE IF EXISTS v21_148_stress CASCADE;
+DROP TABLE
+-- ===== Test Case 59 (commit 149) =====
+CREATE TABLE dummy_table (id INT, val TEXT);
+CREATE TABLE
+CREATE TABLE dst_table (col dummy_table);
+CREATE TABLE
+CREATE RULE r1 AS ON INSERT TO dummy_table DO INSTEAD
+  INSERT INTO dst_table VALUES (NEW);
+CREATE RULE
+CREATE VIEW v_row_compare AS
+  SELECT t_a.id FROM dummy_table t_a, dummy_table t_b
+  WHERE ROW(t_a) > ROW(t_b);
+CREATE VIEW
+SELECT pg_get_ruledef(oid) FROM pg_rewrite WHERE rulename = 'r1';
+                               pg_get_ruledef                                
+-----------------------------------------------------------------------------
+ CREATE RULE r1 AS                                                          +
+     ON INSERT TO public.dummy_table DO INSTEAD  INSERT INTO dst_table (col)+
+   VALUES (new.*::dummy_table);
+(1 row)
+
+SELECT pg_get_viewdef('v_row_compare'::regclass);
+      pg_get_viewdef      
+--------------------------
+  SELECT t_a.id          +
+    FROM dummy_table t_a,+
+     dummy_table t_b     +
+   WHERE (t_a.* > t_b.*);
+(1 row)
+
+DROP VIEW v_row_compare;
+DROP VIEW
+DROP TABLE dummy_table, dst_table CASCADE;
+DROP TABLE
+-- ===== Test Case 60 (commit 150) =====
+DROP TABLE IF EXISTS pt_normal CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1336: NOTICE:  table "pt_normal" does not exist, skipping
+DROP TABLE
+CREATE TABLE pt_normal (a int, b text) PARTITION BY RANGE (a);
+CREATE TABLE
+CREATE TABLE pt_normal_p1 PARTITION OF pt_normal FOR VALUES FROM (1) TO (100);
+CREATE TABLE
+ALTER TABLE pt_normal ALTER COLUMN b TYPE varchar(100);
+ALTER TABLE
+DROP TABLE IF EXISTS pt_normal CASCADE;
+DROP TABLE
+-- ===== Test Case 61 (commit 150) =====
+DROP TABLE IF EXISTS pt_dep_child CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1345: NOTICE:  table "pt_dep_child" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS pt_dep_parent CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1346: NOTICE:  table "pt_dep_parent" does not exist, skipping
+DROP TABLE
+CREATE TABLE pt_dep_parent (id int, val text) PARTITION BY RANGE (id);
+CREATE TABLE
+CREATE TABLE pt_dep_child (x pt_dep_parent);
+CREATE TABLE
+ALTER TABLE pt_dep_parent ALTER COLUMN val TYPE varchar(100);
+psql:/home/f0rzeken/Lab14/outputs/local_eval/improved_v4/all_gen_sql.sql:1351: ERROR:  cannot alter table "pt_dep_parent" because column "pt_dep_child.x" uses its row type
+DROP TABLE IF EXISTS pt_dep_child CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS pt_dep_parent CASCADE;
+DROP TABLE

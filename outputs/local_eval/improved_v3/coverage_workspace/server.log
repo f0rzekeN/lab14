@@ -1,0 +1,387 @@
+2026-06-21 15:02:14.284 CST [918491] LOG:  starting PostgreSQL 13.23 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+2026-06-21 15:02:14.286 CST [918491] LOG:  listening on IPv4 address "127.0.0.1", port 55432
+2026-06-21 15:02:14.300 CST [918491] LOG:  listening on Unix socket "/tmp/pgcov-55432/.s.PGSQL.55432"
+2026-06-21 15:02:14.313 CST [918492] LOG:  database system was shut down at 2026-06-21 15:02:12 CST
+2026-06-21 15:02:14.348 CST [918491] LOG:  database system is ready to accept connections
+2026-06-21 15:02:18.256 CST [918534] ERROR:  table name "shared_ident" specified more than once
+2026-06-21 15:02:18.256 CST [918534] STATEMENT:  CREATE VIEW prism_v_with_expr AS
+	  WITH shared_ident AS (SELECT 1 AS key_id)
+	  SELECT *
+	  FROM shared_ident
+	  JOIN prism_namespace_one.shared_ident USING (key_id);
+2026-06-21 15:02:18.258 CST [918534] ERROR:  relation "prism_v_with_expr" does not exist at character 23
+2026-06-21 15:02:18.258 CST [918534] STATEMENT:  SELECT pg_get_viewdef('prism_v_with_expr'::regclass, true);
+2026-06-21 15:02:18.271 CST [918534] ERROR:  VALUES in FROM must have an alias at character 63
+2026-06-21 15:02:18.271 CST [918534] HINT:  For example, FROM (VALUES ...) [AS] foo.
+2026-06-21 15:02:18.271 CST [918534] STATEMENT:  CREATE VIEW spectrum_v_vals AS
+	  SELECT 1 AS indicator
+	  FROM (VALUES (1), (2));
+2026-06-21 15:02:18.271 CST [918534] ERROR:  relation "spectrum_v_vals" does not exist at character 23
+2026-06-21 15:02:18.271 CST [918534] STATEMENT:  SELECT pg_get_viewdef('spectrum_v_vals'::regclass, true);
+2026-06-21 15:02:18.564 CST [918534] WARNING:  skipping "pg_database" --- only superuser can vacuum it
+2026-06-21 15:02:18.565 CST [918534] WARNING:  skipping "pg_class" --- only superuser or database owner can vacuum it
+2026-06-21 15:02:18.566 CST [918534] WARNING:  skipping "test_vac_perm" --- only table or database owner can vacuum it
+2026-06-21 15:02:18.567 CST [918534] WARNING:  skipping "pg_database" --- only superuser can analyze it
+2026-06-21 15:02:18.567 CST [918534] WARNING:  skipping "pg_class" --- only superuser or database owner can analyze it
+2026-06-21 15:02:18.567 CST [918534] WARNING:  skipping "test_vac_perm" --- only table or database owner can analyze it
+2026-06-21 15:02:19.075 CST [918534] ERROR:  non-view rule for "test_t1_u118" must not be named "_RETURN"
+2026-06-21 15:02:19.075 CST [918534] STATEMENT:  CREATE RULE "_RETURN" AS ON INSERT TO test_t1_u118 DO INSTEAD NOTHING;
+2026-06-21 15:02:19.075 CST [918534] ERROR:  non-view rule for "test_t1_u118" must not be named "_RETURN"
+2026-06-21 15:02:19.075 CST [918534] STATEMENT:  CREATE RULE "_RETURN" AS ON UPDATE TO test_t1_u118 DO INSTEAD NOTHING;
+2026-06-21 15:02:19.075 CST [918534] ERROR:  non-view rule for "test_t1_u118" must not be named "_RETURN"
+2026-06-21 15:02:19.075 CST [918534] STATEMENT:  CREATE RULE "_RETURN" AS ON DELETE TO test_t1_u118 DO INSTEAD NOTHING;
+2026-06-21 15:02:19.085 CST [918534] ERROR:  non-view rule for "test_v2_u118" must not be named "_RETURN"
+2026-06-21 15:02:19.085 CST [918534] STATEMENT:  CREATE OR REPLACE RULE "_RETURN" AS ON INSERT TO test_v2_u118 DO INSTEAD NOTHING;
+2026-06-21 15:02:19.085 CST [918534] ERROR:  non-view rule for "test_v2_u118" must not be named "_RETURN"
+2026-06-21 15:02:19.085 CST [918534] STATEMENT:  CREATE OR REPLACE RULE "_RETURN" AS ON UPDATE TO test_v2_u118 DO INSTEAD NOTHING;
+2026-06-21 15:02:19.085 CST [918534] ERROR:  non-view rule for "test_v2_u118" must not be named "_RETURN"
+2026-06-21 15:02:19.085 CST [918534] STATEMENT:  CREATE OR REPLACE RULE "_RETURN" AS ON DELETE TO test_v2_u118 DO INSTEAD NOTHING;
+2026-06-21 15:02:19.231 CST [918534] ERROR:  invalid input syntax for type json at character 218
+2026-06-21 15:02:19.231 CST [918534] DETAIL:  Token ""}" is invalid.
+2026-06-21 15:02:19.231 CST [918534] CONTEXT:  JSON data, line 1: "}
+2026-06-21 15:02:19.231 CST [918534] STATEMENT:  INSERT INTO test_agg_ref
+	SELECT
+	    i % 10,
+	    'text_val_' || i,
+	    (i * 1.5)::numeric,
+	    decode(repeat(to_hex(i), 4), 'hex'),
+	    '2024-01-01'::timestamp + (i || ' days')::interval,
+	    '{"key": "value_' || i || '"}'::jsonb
+	FROM generate_series(1, 2000) i;
+2026-06-21 15:02:19.232 CST [918534] ERROR:  function min(bytea) does not exist at character 28
+2026-06-21 15:02:19.232 CST [918534] HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+2026-06-21 15:02:19.232 CST [918534] STATEMENT:  SELECT max(val), sum(num), min(data), max(ts), max(jb) FROM test_agg_ref;
+2026-06-21 15:02:19.232 CST [918534] ERROR:  function max(bytea) does not exist at character 32
+2026-06-21 15:02:19.232 CST [918534] HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+2026-06-21 15:02:19.232 CST [918534] STATEMENT:  SELECT id, max(val), sum(num), max(data), max(jb) FROM test_agg_ref GROUP BY id;
+2026-06-21 15:02:19.233 CST [918534] ERROR:  function max(bytea) does not exist at character 36
+2026-06-21 15:02:19.233 CST [918534] HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+2026-06-21 15:02:19.233 CST [918534] STATEMENT:  EXPLAIN SELECT max(val), sum(num), max(data), max(jb) FROM test_agg_ref;
+2026-06-21 15:02:19.233 CST [918534] ERROR:  function max(bytea) does not exist at character 28
+2026-06-21 15:02:19.233 CST [918534] HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+2026-06-21 15:02:19.233 CST [918534] STATEMENT:  SELECT max(val), sum(num), max(data), max(jb) FROM test_agg_ref;
+2026-06-21 15:02:19.255 CST [918534] ERROR:  function max(bytea) does not exist at character 82
+2026-06-21 15:02:19.255 CST [918534] HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+2026-06-21 15:02:19.255 CST [918534] STATEMENT:  SELECT
+	    count(*),
+	    max(val),
+	    min(val),
+	    sum(num),
+	    avg(num),
+	    max(data),
+	    min(data),
+	    max(ts),
+	    min(ts),
+	    max(jb)
+	FROM test_agg_ref;
+2026-06-21 15:02:19.315 CST [918534] ERROR:  value 5 out of bounds for option "fillfactor"
+2026-06-21 15:02:19.315 CST [918534] DETAIL:  Valid values are between "10" and "100".
+2026-06-21 15:02:19.315 CST [918534] STATEMENT:  CREATE TABLE h123_multi_col (
+	    id INT PRIMARY KEY,
+	    col1 TEXT,
+	    col2 TEXT,
+	    col3 TEXT,
+	    col4 TEXT
+	) WITH (fillfactor=5);
+2026-06-21 15:02:19.315 CST [918534] ERROR:  relation "h123_multi_col" does not exist at character 13
+2026-06-21 15:02:19.315 CST [918534] STATEMENT:  INSERT INTO h123_multi_col
+	SELECT g,
+	       repeat('a', 50),
+	       NULL,
+	       NULL,
+	       NULL
+	FROM generate_series(1, 300) AS g;
+2026-06-21 15:02:19.315 CST [918534] ERROR:  relation "h123_multi_col" does not exist
+2026-06-21 15:02:19.315 CST [918534] STATEMENT:  VACUUM (FREEZE) h123_multi_col;
+2026-06-21 15:02:19.315 CST [918534] ERROR:  relation "h123_multi_col" does not exist at character 8
+2026-06-21 15:02:19.315 CST [918534] STATEMENT:  UPDATE h123_multi_col SET col2 = repeat('b', 100) WHERE id <= 75;
+2026-06-21 15:02:19.316 CST [918534] ERROR:  relation "h123_multi_col" does not exist
+2026-06-21 15:02:19.316 CST [918534] STATEMENT:  VACUUM h123_multi_col;
+2026-06-21 15:02:19.316 CST [918534] ERROR:  relation "h123_multi_col" does not exist at character 8
+2026-06-21 15:02:19.316 CST [918534] STATEMENT:  UPDATE h123_multi_col SET col3 = repeat('c', 150) WHERE id BETWEEN 76 AND 150;
+2026-06-21 15:02:19.316 CST [918534] ERROR:  relation "h123_multi_col" does not exist
+2026-06-21 15:02:19.316 CST [918534] STATEMENT:  VACUUM h123_multi_col;
+2026-06-21 15:02:19.316 CST [918534] ERROR:  relation "h123_multi_col" does not exist at character 8
+2026-06-21 15:02:19.316 CST [918534] STATEMENT:  UPDATE h123_multi_col SET col4 = repeat('d', 200) WHERE id BETWEEN 151 AND 225;
+2026-06-21 15:02:19.317 CST [918534] ERROR:  relation "h123_multi_col" does not exist
+2026-06-21 15:02:19.317 CST [918534] STATEMENT:  VACUUM h123_multi_col;
+2026-06-21 15:02:19.317 CST [918534] ERROR:  relation "h123_multi_col" does not exist at character 8
+2026-06-21 15:02:19.317 CST [918534] STATEMENT:  UPDATE h123_multi_col SET col1 = repeat('e', 250) WHERE id BETWEEN 226 AND 300;
+2026-06-21 15:02:19.317 CST [918534] ERROR:  table "h123_multi_col" does not exist
+2026-06-21 15:02:19.317 CST [918534] STATEMENT:  DROP TABLE h123_multi_col;
+2026-06-21 15:02:19.400 CST [918534] ERROR:  value 1 out of bounds for option "fillfactor"
+2026-06-21 15:02:19.400 CST [918534] DETAIL:  Valid values are between "10" and "100".
+2026-06-21 15:02:19.400 CST [918534] STATEMENT:  CREATE TABLE h123_extreme (
+	    id INT PRIMARY KEY,
+	    chunk TEXT DEFAULT repeat('initial', 30)
+	) WITH (fillfactor=1);
+2026-06-21 15:02:19.400 CST [918534] ERROR:  relation "h123_extreme" does not exist at character 13
+2026-06-21 15:02:19.400 CST [918534] STATEMENT:  INSERT INTO h123_extreme SELECT generate_series(1, 200);
+2026-06-21 15:02:19.401 CST [918534] ERROR:  relation "h123_extreme" does not exist
+2026-06-21 15:02:19.401 CST [918534] STATEMENT:  VACUUM h123_extreme;
+2026-06-21 15:02:19.401 CST [918534] ERROR:  relation "h123_extreme" does not exist at character 8
+2026-06-21 15:02:19.401 CST [918534] STATEMENT:  UPDATE h123_extreme SET chunk = repeat('cycle1', 100);
+2026-06-21 15:02:19.401 CST [918534] ERROR:  relation "h123_extreme" does not exist
+2026-06-21 15:02:19.401 CST [918534] STATEMENT:  VACUUM h123_extreme;
+2026-06-21 15:02:19.402 CST [918534] ERROR:  relation "h123_extreme" does not exist at character 8
+2026-06-21 15:02:19.402 CST [918534] STATEMENT:  UPDATE h123_extreme SET chunk = repeat('cycle2', 150);
+2026-06-21 15:02:19.402 CST [918534] ERROR:  relation "h123_extreme" does not exist
+2026-06-21 15:02:19.402 CST [918534] STATEMENT:  VACUUM h123_extreme;
+2026-06-21 15:02:19.402 CST [918534] ERROR:  relation "h123_extreme" does not exist at character 8
+2026-06-21 15:02:19.402 CST [918534] STATEMENT:  UPDATE h123_extreme SET chunk = repeat('cycle3', 200);
+2026-06-21 15:02:19.402 CST [918534] ERROR:  table "h123_extreme" does not exist
+2026-06-21 15:02:19.402 CST [918534] STATEMENT:  DROP TABLE h123_extreme;
+2026-06-21 15:02:19.501 CST [918534] WARNING:  there is no transaction in progress
+2026-06-21 15:02:20.301 CST [918534] LOG:  parse tree:
+2026-06-21 15:02:20.301 CST [918534] DETAIL:     {QUERY 
+	   :commandType 5 
+	   :querySource 0 
+	   :canSetTag true 
+	   :utilityStmt ? 
+	   :resultRelation 0 
+	   :hasAggs false 
+	   :hasWindowFuncs false 
+	   :hasTargetSRFs false 
+	   :hasSubLinks false 
+	   :hasDistinctOn false 
+	   :hasRecursive false 
+	   :hasModifyingCTE false 
+	   :hasForUpdate false 
+	   :hasRowSecurity false 
+	   :cteList <> 
+	   :rtable <> 
+	   :jointree <> 
+	   :targetList <> 
+	   :override 0 
+	   :onConflict <> 
+	   :returningList <> 
+	   :groupClause <> 
+	   :groupingSets <> 
+	   :havingQual <> 
+	   :windowClause <> 
+	   :distinctClause <> 
+	   :sortClause <> 
+	   :limitOffset <> 
+	   :limitCount <> 
+	   :limitOption 0 
+	   :rowMarks <> 
+	   :setOperations <> 
+	   :constraintDeps <> 
+	   :withCheckOptions <> 
+	   :stmt_location 0 
+	   :stmt_len 46
+	   }
+	
+2026-06-21 15:02:20.301 CST [918534] STATEMENT:  DROP TABLE IF EXISTS test_outfuncs_chk CASCADE;
+2026-06-21 15:02:20.302 CST [918534] LOG:  parse tree:
+2026-06-21 15:02:20.302 CST [918534] DETAIL:     {QUERY 
+	   :commandType 5 
+	   :querySource 0 
+	   :canSetTag true 
+	   :utilityStmt 
+	      {CREATESTMT 
+	      :relation 
+	         {RANGEVAR 
+	         :schemaname <> 
+	         :relname test_outfuncs_chk 
+	         :inh true 
+	         :relpersistence p 
+	         :alias <> 
+	         :location 13
+	         }
+	      :tableElts (
+	         {COLUMNDEF 
+	         :colname a 
+	         :typeName 
+	            {TYPENAME 
+	            :names ("pg_catalog" "int4")
+	            :typeOid 0 
+	            :setof false 
+	            :pct_type false 
+	            :typmods <> 
+	            :typemod -1 
+	            :arrayBounds <> 
+	            :location 34
+	            }
+	         :inhcount 0 
+	         :is_local true 
+	         :is_not_null false 
+	         :is_from_type false 
+	         :storage <> 
+	         :raw_default <> 
+	         :cooked_default <> 
+	         :identity <> 
+	         :identitySequence <> 
+	         :generated <> 
+	         :collClause <> 
+	         :collOid 0 
+	         :constraints <> 
+	         :fdwoptions <> 
+	         :location 32
+	         }
+	         {CONSTRAINT 
+	         :conname chk_valid 
+	         :deferrable false 
+	         :initdeferred false 
+	         :location 39 
+	         :contype CHECK 
+	         :is_no_inherit false 
+	         :raw_expr 
+	            {AEXPR  
+	            :name (">")
+	            :lexpr 
+	               {COLUMNREF 
+	               :fields ("a")
+	               :location 67
+	               }
+	            :rexpr 
+	               {A_CONST 
+	               :val 0 
+	               :location 71
+	               }
+	            :location 69
+	            }
+	         :cooked_expr <> 
+	         :skip_validation false 
+	         :initially_valid true
+	         }
+	      )
+	      :inhRelations <> 
+	      :partspec <> 
+	      :partbound <> 
+	      :ofTypename <> 
+	      :constraints <> 
+	      :options <> 
+	      :oncommit 0 
+	      :tablespacename <> 
+	      :accessMethod <> 
+	      :if_not_exists false
+	      }
+	   :resultRelation 0 
+	   :hasAggs false 
+	   :hasWindowFuncs false 
+	   :hasTargetSRFs false 
+	   :hasSubLinks false 
+	   :hasDistinctOn false 
+	   :hasRecursive false 
+	   :hasModifyingCTE false 
+	   :hasForUpdate false 
+	   :hasRowSecurity false 
+	   :cteList <> 
+	   :rtable <> 
+	   :jointree <> 
+	   :targetList <> 
+	   :override 0 
+	   :onConflict <> 
+	   :returningList <> 
+	   :groupClause <> 
+	   :groupingSets <> 
+	   :havingQual <> 
+	   :windowClause <> 
+	   :distinctClause <> 
+	   :sortClause <> 
+	   :limitOffset <> 
+	   :limitCount <> 
+	   :limitOption 0 
+	   :rowMarks <> 
+	   :setOperations <> 
+	   :constraintDeps <> 
+	   :withCheckOptions <> 
+	   :stmt_location 0 
+	   :stmt_len 74
+	   }
+	
+2026-06-21 15:02:20.302 CST [918534] STATEMENT:  CREATE TABLE test_outfuncs_chk (a INT, CONSTRAINT chk_valid CHECK (a > 0));
+2026-06-21 15:02:20.305 CST [918534] LOG:  parse tree:
+2026-06-21 15:02:20.305 CST [918534] DETAIL:     {QUERY 
+	   :commandType 5 
+	   :querySource 0 
+	   :canSetTag true 
+	   :utilityStmt ? 
+	   :resultRelation 0 
+	   :hasAggs false 
+	   :hasWindowFuncs false 
+	   :hasTargetSRFs false 
+	   :hasSubLinks false 
+	   :hasDistinctOn false 
+	   :hasRecursive false 
+	   :hasModifyingCTE false 
+	   :hasForUpdate false 
+	   :hasRowSecurity false 
+	   :cteList <> 
+	   :rtable <> 
+	   :jointree <> 
+	   :targetList <> 
+	   :override 0 
+	   :onConflict <> 
+	   :returningList <> 
+	   :groupClause <> 
+	   :groupingSets <> 
+	   :havingQual <> 
+	   :windowClause <> 
+	   :distinctClause <> 
+	   :sortClause <> 
+	   :limitOffset <> 
+	   :limitCount <> 
+	   :limitOption 0 
+	   :rowMarks <> 
+	   :setOperations <> 
+	   :constraintDeps <> 
+	   :withCheckOptions <> 
+	   :stmt_location 0 
+	   :stmt_len 84
+	   }
+	
+2026-06-21 15:02:20.305 CST [918534] STATEMENT:  ALTER TABLE test_outfuncs_chk ADD CONSTRAINT chk_not_valid CHECK (a < 100) NOT VALID;
+2026-06-21 15:02:20.307 CST [918534] LOG:  parse tree:
+2026-06-21 15:02:20.307 CST [918534] DETAIL:     {QUERY 
+	   :commandType 5 
+	   :querySource 0 
+	   :canSetTag true 
+	   :utilityStmt ? 
+	   :resultRelation 0 
+	   :hasAggs false 
+	   :hasWindowFuncs false 
+	   :hasTargetSRFs false 
+	   :hasSubLinks false 
+	   :hasDistinctOn false 
+	   :hasRecursive false 
+	   :hasModifyingCTE false 
+	   :hasForUpdate false 
+	   :hasRowSecurity false 
+	   :cteList <> 
+	   :rtable <> 
+	   :jointree <> 
+	   :targetList <> 
+	   :override 0 
+	   :onConflict <> 
+	   :returningList <> 
+	   :groupClause <> 
+	   :groupingSets <> 
+	   :havingQual <> 
+	   :windowClause <> 
+	   :distinctClause <> 
+	   :sortClause <> 
+	   :limitOffset <> 
+	   :limitCount <> 
+	   :limitOption 0 
+	   :rowMarks <> 
+	   :setOperations <> 
+	   :constraintDeps <> 
+	   :withCheckOptions <> 
+	   :stmt_location 0 
+	   :stmt_len 27
+	   }
+	
+2026-06-21 15:02:20.307 CST [918534] STATEMENT:  SET debug_print_parse = off;
+2026-06-21 15:02:20.671 CST [918534] ERROR:  syntax error at or near "SELECT" at character 32
+2026-06-21 15:02:20.671 CST [918534] STATEMENT:  CREATE VIEW test_rule_v_except SELECT 5 EXCEPT SELECT 6;
+2026-06-21 15:02:20.697 CST [918534] ERROR:  relation "test_rule_v_except" does not exist at character 23
+2026-06-21 15:02:20.697 CST [918534] STATEMENT:  SELECT pg_get_viewdef('test_rule_v_except'::regclass);
+2026-06-21 15:02:22.979 CST [918534] ERROR:  cannot alter table "pt_dep_parent" because column "pt_dep_child.x" uses its row type
+2026-06-21 15:02:22.979 CST [918534] STATEMENT:  ALTER TABLE pt_dep_parent ALTER COLUMN val TYPE varchar(100);
+2026-06-21 15:02:23.161 CST [918491] LOG:  received fast shutdown request
+2026-06-21 15:02:23.166 CST [918491] LOG:  aborting any active transactions
+2026-06-21 15:02:23.204 CST [918491] LOG:  background worker "logical replication launcher" (PID 918498) exited with exit code 1
+2026-06-21 15:02:23.204 CST [918493] LOG:  shutting down
+2026-06-21 15:02:23.496 CST [918491] LOG:  database system is shut down

@@ -1,0 +1,26 @@
+-- ===== Commit 138 =====
+-- Source:  - 
+
+-- --- Test Case 1 ---
+-- Setup
+DROP MATERIALIZED VIEW IF EXISTS mv_test1 CASCADE;
+CREATE MATERIALIZED VIEW mv_test1 AS SELECT 1 AS col;
+
+-- Execution
+REFRESH MATERIALIZED VIEW mv_test1;
+
+-- Teardown
+DROP MATERIALIZED VIEW IF EXISTS mv_test1 CASCADE;
+
+-- --- Test Case 2 ---
+-- Setup
+DROP MATERIALIZED VIEW IF EXISTS mv_test2 CASCADE;
+CREATE MATERIALIZED VIEW mv_test2 AS SELECT generate_series(1,10) AS col;
+CREATE UNIQUE INDEX ON mv_test2(col);
+
+-- Execution
+REFRESH MATERIALIZED VIEW CONCURRENTLY mv_test2;
+
+-- Teardown
+DROP MATERIALIZED VIEW IF EXISTS mv_test2 CASCADE;
+

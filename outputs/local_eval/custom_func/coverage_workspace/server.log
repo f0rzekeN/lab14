@@ -1,0 +1,19 @@
+2026-06-19 18:51:30.654 CST [161346] LOG:  starting PostgreSQL 13.23 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+2026-06-19 18:51:30.655 CST [161346] LOG:  listening on IPv4 address "127.0.0.1", port 55432
+2026-06-19 18:51:30.667 CST [161346] LOG:  listening on Unix socket "/tmp/pgcov-55432/.s.PGSQL.55432"
+2026-06-19 18:51:30.688 CST [161347] LOG:  database system was shut down at 2026-06-19 18:51:29 CST
+2026-06-19 18:51:30.713 CST [161346] LOG:  database system is ready to accept connections
+2026-06-19 18:51:57.140 CST [161365] ERROR:  new multixact has more than one updating member: 0 2[577 (upd), 578 (nokeyupd)]
+2026-06-19 18:51:57.140 CST [161365] STATEMENT:  SELECT finlab_mx111_force();
+2026-06-19 18:51:57.160 CST [161365] WARNING:  skipping "pg_database" --- only superuser can vacuum it
+2026-06-19 18:51:57.161 CST [161365] WARNING:  skipping "pg_class" --- only superuser or database owner can vacuum it
+2026-06-19 18:51:57.162 CST [161365] WARNING:  skipping "test_vac_perm" --- only table or database owner can vacuum it
+2026-06-19 18:51:57.162 CST [161365] WARNING:  skipping "pg_database" --- only superuser can analyze it
+2026-06-19 18:51:57.163 CST [161365] WARNING:  skipping "pg_class" --- only superuser or database owner can analyze it
+2026-06-19 18:51:57.163 CST [161365] WARNING:  skipping "test_vac_perm" --- only table or database owner can analyze it
+2026-06-19 18:51:57.503 CST [161346] LOG:  received fast shutdown request
+2026-06-19 18:51:57.507 CST [161346] LOG:  aborting any active transactions
+2026-06-19 18:51:57.508 CST [161365] FATAL:  terminating connection due to administrator command
+2026-06-19 18:51:57.534 CST [161346] LOG:  background worker "logical replication launcher" (PID 161353) exited with exit code 1
+2026-06-19 18:51:57.539 CST [161348] LOG:  shutting down
+2026-06-19 18:51:57.750 CST [161346] LOG:  database system is shut down

@@ -1,0 +1,40 @@
+2026-06-18 17:18:34.361 CST [378249] LOG:  starting PostgreSQL 13.23 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+2026-06-18 17:18:34.362 CST [378249] LOG:  listening on IPv4 address "127.0.0.1", port 55432
+2026-06-18 17:18:34.371 CST [378249] LOG:  listening on Unix socket "/tmp/pgcov-55432/.s.PGSQL.55432"
+2026-06-18 17:18:34.383 CST [378250] LOG:  database system was shut down at 2026-06-18 17:18:32 CST
+2026-06-18 17:18:34.403 CST [378249] LOG:  database system is ready to accept connections
+2026-06-18 17:18:37.983 CST [378268] ERROR:  table name "new" specified more than once
+2026-06-18 17:18:37.983 CST [378268] STATEMENT:  CREATE RULE rl_new_cte AS ON INSERT TO t_new DO INSTEAD WITH new AS (SELECT 1 AS k) SELECT * FROM new;
+2026-06-18 17:18:37.983 CST [378268] ERROR:  table name "old" specified more than once
+2026-06-18 17:18:37.983 CST [378268] STATEMENT:  CREATE RULE rl_old_cte AS ON DELETE TO t_new DO INSTEAD WITH old AS (SELECT 1 AS k) SELECT * FROM old;
+2026-06-18 17:18:37.984 CST [378268] ERROR:  column "void_func" has pseudo-type void
+2026-06-18 17:18:37.984 CST [378268] STATEMENT:  CREATE VIEW v_void AS SELECT * FROM void_func();
+2026-06-18 17:18:37.986 CST [378268] ERROR:  table name "new" specified more than once
+2026-06-18 17:18:37.986 CST [378268] STATEMENT:  CREATE RULE rl_new_sub AS ON UPDATE TO t_new DO INSTEAD SELECT * FROM (SELECT 1 AS k) new;
+2026-06-18 17:18:37.987 CST [378268] ERROR:  table name "new" specified more than once
+2026-06-18 17:18:37.987 CST [378268] STATEMENT:  CREATE RULE rl_new_val AS ON UPDATE TO t_new DO INSTEAD SELECT * FROM (VALUES (1)) new(k);
+2026-06-18 17:18:37.992 CST [378268] ERROR:  relation "v_void" does not exist at character 23
+2026-06-18 17:18:37.992 CST [378268] STATEMENT:  SELECT pg_get_viewdef('v_void'::regclass);
+2026-06-18 17:18:38.298 CST [378268] ERROR:  LOCK TABLE can only be used in transaction blocks
+2026-06-18 17:18:38.298 CST [378268] STATEMENT:  LOCK TABLE test_ref_table IN SHARE MODE;
+2026-06-18 17:18:38.358 CST [378268] ERROR:  update or delete on table "test_fk_parent" violates foreign key constraint "test_fk_child1_parent_id_fkey" on table "test_fk_child1"
+2026-06-18 17:18:38.358 CST [378268] DETAIL:  Key (parent_id)=(1) is still referenced from table "test_fk_child1".
+2026-06-18 17:18:38.358 CST [378268] STATEMENT:  DELETE FROM test_fk_parent WHERE parent_id = 1;
+2026-06-18 17:18:38.358 CST [378268] ERROR:  update or delete on table "test_fk_parent" violates foreign key constraint "test_fk_child1_parent_id_fkey" on table "test_fk_child1"
+2026-06-18 17:18:38.358 CST [378268] DETAIL:  Key (parent_id)=(1) is still referenced from table "test_fk_child1".
+2026-06-18 17:18:38.358 CST [378268] STATEMENT:  UPDATE test_fk_parent SET parent_id = 10 WHERE parent_id = 1;
+2026-06-18 17:18:38.514 CST [378268] ERROR:  null value in column "child_id" of relation "test_child_table" violates not-null constraint
+2026-06-18 17:18:38.514 CST [378268] DETAIL:  Failing row contains (1, c1, null, null).
+2026-06-18 17:18:38.514 CST [378268] STATEMENT:  INSERT INTO test_child_table VALUES (1, 'c1'), (2, 'c2');
+2026-06-18 17:18:38.628 CST [378268] WARNING:  skipping "pg_database" --- only superuser can vacuum it
+2026-06-18 17:18:38.628 CST [378268] WARNING:  skipping "pg_class" --- only superuser or database owner can vacuum it
+2026-06-18 17:18:38.628 CST [378268] WARNING:  skipping "test_vac_perm" --- only table or database owner can vacuum it
+2026-06-18 17:18:38.629 CST [378268] WARNING:  skipping "pg_database" --- only superuser can analyze it
+2026-06-18 17:18:38.629 CST [378268] WARNING:  skipping "pg_class" --- only superuser or database owner can analyze it
+2026-06-18 17:18:38.629 CST [378268] WARNING:  skipping "test_vac_perm" --- only table or database owner can analyze it
+2026-06-18 17:18:38.918 CST [378249] LOG:  received fast shutdown request
+2026-06-18 17:18:38.921 CST [378249] LOG:  aborting any active transactions
+2026-06-18 17:18:38.921 CST [378268] FATAL:  terminating connection due to administrator command
+2026-06-18 17:18:38.939 CST [378249] LOG:  background worker "logical replication launcher" (PID 378256) exited with exit code 1
+2026-06-18 17:18:38.940 CST [378251] LOG:  shutting down
+2026-06-18 17:18:39.218 CST [378249] LOG:  database system is shut down

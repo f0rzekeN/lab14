@@ -1,0 +1,302 @@
+2026-06-20 14:06:05.288 CST [52746] LOG:  starting PostgreSQL 13.23 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+2026-06-20 14:06:05.288 CST [52746] LOG:  listening on IPv4 address "127.0.0.1", port 55432
+2026-06-20 14:06:05.297 CST [52746] LOG:  listening on Unix socket "/tmp/pgcov-55432/.s.PGSQL.55432"
+2026-06-20 14:06:05.314 CST [52747] LOG:  database system was shut down at 2026-06-20 14:06:03 CST
+2026-06-20 14:06:05.344 CST [52746] LOG:  database system is ready to accept connections
+2026-06-20 14:06:09.589 CST [52765] WARNING:  RESET TRANSACTION can only be used in transaction blocks
+2026-06-20 14:06:09.618 CST [52765] ERROR:  query has no destination for result data
+2026-06-20 14:06:09.618 CST [52765] HINT:  If you want to discard the results of a SELECT, use PERFORM instead.
+2026-06-20 14:06:09.618 CST [52765] CONTEXT:  PL/pgSQL function inline_code_block line 9 at SQL statement
+2026-06-20 14:06:09.618 CST [52765] STATEMENT:  DO $$
+	DECLARE
+	    locked_key INT;
+	BEGIN
+	    -- Get an exclusive lock
+	    SELECT key INTO locked_key FROM tb_mx_nowait WHERE key = 5 FOR UPDATE;
+	
+	    -- Try to get another lock (should succeed since we already have it)
+	    SELECT * FROM tb_mx_nowait WHERE key = 5 FOR UPDATE NOWAIT;
+	
+	    -- Try to get lock on different row with NOWAIT
+	    BEGIN
+	        SELECT * FROM tb_mx_nowait WHERE key = 6 FOR UPDATE NOWAIT;
+	    EXCEPTION WHEN OTHERS THEN
+	        RAISE NOTICE 'Expected lock conflict: %', SQLERRM;
+	    END;
+	END $$;
+2026-06-20 14:06:09.643 CST [52765] WARNING:  skipping "pg_database" --- only superuser can vacuum it
+2026-06-20 14:06:09.643 CST [52765] WARNING:  skipping "pg_class" --- only superuser or database owner can vacuum it
+2026-06-20 14:06:09.644 CST [52765] WARNING:  skipping "test_vac_perm" --- only table or database owner can vacuum it
+2026-06-20 14:06:09.645 CST [52765] WARNING:  skipping "pg_database" --- only superuser can analyze it
+2026-06-20 14:06:09.645 CST [52765] WARNING:  skipping "pg_class" --- only superuser or database owner can analyze it
+2026-06-20 14:06:09.646 CST [52765] WARNING:  skipping "test_vac_perm" --- only table or database owner can analyze it
+2026-06-20 14:06:10.209 CST [52765] ERROR:  column "tablename" does not exist at character 20
+2026-06-20 14:06:10.209 CST [52765] STATEMENT:  SELECT schemaname, tablename, n_live_tup, n_dead_tup
+	FROM pg_stat_user_tables
+	WHERE tablename = 'vm_test';
+2026-06-20 14:06:10.248 CST [52765] ERROR:  syntax error at or near ";" at character 161
+2026-06-20 14:06:10.248 CST [52765] STATEMENT:  CREATE OR REPLACE FUNCTION fn_syntax_err_normal() RETURNS INT LANGUAGE SQL AS $$
+	  -- Intentional syntax error to trigger match_prosrc_to_query
+	  SELECT * FROM ;
+	$$;
+2026-06-20 14:06:11.493 CST [52765] LOG:  parse tree:
+2026-06-20 14:06:11.493 CST [52765] DETAIL:     {QUERY 
+	   :commandType 5 
+	   :querySource 0 
+	   :canSetTag true 
+	   :utilityStmt ? 
+	   :resultRelation 0 
+	   :hasAggs false 
+	   :hasWindowFuncs false 
+	   :hasTargetSRFs false 
+	   :hasSubLinks false 
+	   :hasDistinctOn false 
+	   :hasRecursive false 
+	   :hasModifyingCTE false 
+	   :hasForUpdate false 
+	   :hasRowSecurity false 
+	   :cteList <> 
+	   :rtable <> 
+	   :jointree <> 
+	   :targetList <> 
+	   :override 0 
+	   :onConflict <> 
+	   :returningList <> 
+	   :groupClause <> 
+	   :groupingSets <> 
+	   :havingQual <> 
+	   :windowClause <> 
+	   :distinctClause <> 
+	   :sortClause <> 
+	   :limitOffset <> 
+	   :limitCount <> 
+	   :limitOption 0 
+	   :rowMarks <> 
+	   :setOperations <> 
+	   :constraintDeps <> 
+	   :withCheckOptions <> 
+	   :stmt_location 0 
+	   :stmt_len 46
+	   }
+	
+2026-06-20 14:06:11.493 CST [52765] STATEMENT:  DROP TABLE IF EXISTS test_outfuncs_chk CASCADE;
+2026-06-20 14:06:11.493 CST [52765] LOG:  parse tree:
+2026-06-20 14:06:11.493 CST [52765] DETAIL:     {QUERY 
+	   :commandType 5 
+	   :querySource 0 
+	   :canSetTag true 
+	   :utilityStmt 
+	      {CREATESTMT 
+	      :relation 
+	         {RANGEVAR 
+	         :schemaname <> 
+	         :relname test_outfuncs_chk 
+	         :inh true 
+	         :relpersistence p 
+	         :alias <> 
+	         :location 13
+	         }
+	      :tableElts (
+	         {COLUMNDEF 
+	         :colname a 
+	         :typeName 
+	            {TYPENAME 
+	            :names ("pg_catalog" "int4")
+	            :typeOid 0 
+	            :setof false 
+	            :pct_type false 
+	            :typmods <> 
+	            :typemod -1 
+	            :arrayBounds <> 
+	            :location 34
+	            }
+	         :inhcount 0 
+	         :is_local true 
+	         :is_not_null false 
+	         :is_from_type false 
+	         :storage <> 
+	         :raw_default <> 
+	         :cooked_default <> 
+	         :identity <> 
+	         :identitySequence <> 
+	         :generated <> 
+	         :collClause <> 
+	         :collOid 0 
+	         :constraints <> 
+	         :fdwoptions <> 
+	         :location 32
+	         }
+	         {CONSTRAINT 
+	         :conname chk_valid 
+	         :deferrable false 
+	         :initdeferred false 
+	         :location 39 
+	         :contype CHECK 
+	         :is_no_inherit false 
+	         :raw_expr 
+	            {AEXPR  
+	            :name (">")
+	            :lexpr 
+	               {COLUMNREF 
+	               :fields ("a")
+	               :location 67
+	               }
+	            :rexpr 
+	               {A_CONST 
+	               :val 0 
+	               :location 71
+	               }
+	            :location 69
+	            }
+	         :cooked_expr <> 
+	         :skip_validation false 
+	         :initially_valid true
+	         }
+	      )
+	      :inhRelations <> 
+	      :partspec <> 
+	      :partbound <> 
+	      :ofTypename <> 
+	      :constraints <> 
+	      :options <> 
+	      :oncommit 0 
+	      :tablespacename <> 
+	      :accessMethod <> 
+	      :if_not_exists false
+	      }
+	   :resultRelation 0 
+	   :hasAggs false 
+	   :hasWindowFuncs false 
+	   :hasTargetSRFs false 
+	   :hasSubLinks false 
+	   :hasDistinctOn false 
+	   :hasRecursive false 
+	   :hasModifyingCTE false 
+	   :hasForUpdate false 
+	   :hasRowSecurity false 
+	   :cteList <> 
+	   :rtable <> 
+	   :jointree <> 
+	   :targetList <> 
+	   :override 0 
+	   :onConflict <> 
+	   :returningList <> 
+	   :groupClause <> 
+	   :groupingSets <> 
+	   :havingQual <> 
+	   :windowClause <> 
+	   :distinctClause <> 
+	   :sortClause <> 
+	   :limitOffset <> 
+	   :limitCount <> 
+	   :limitOption 0 
+	   :rowMarks <> 
+	   :setOperations <> 
+	   :constraintDeps <> 
+	   :withCheckOptions <> 
+	   :stmt_location 0 
+	   :stmt_len 74
+	   }
+	
+2026-06-20 14:06:11.493 CST [52765] STATEMENT:  CREATE TABLE test_outfuncs_chk (a INT, CONSTRAINT chk_valid CHECK (a > 0));
+2026-06-20 14:06:11.497 CST [52765] LOG:  parse tree:
+2026-06-20 14:06:11.497 CST [52765] DETAIL:     {QUERY 
+	   :commandType 5 
+	   :querySource 0 
+	   :canSetTag true 
+	   :utilityStmt ? 
+	   :resultRelation 0 
+	   :hasAggs false 
+	   :hasWindowFuncs false 
+	   :hasTargetSRFs false 
+	   :hasSubLinks false 
+	   :hasDistinctOn false 
+	   :hasRecursive false 
+	   :hasModifyingCTE false 
+	   :hasForUpdate false 
+	   :hasRowSecurity false 
+	   :cteList <> 
+	   :rtable <> 
+	   :jointree <> 
+	   :targetList <> 
+	   :override 0 
+	   :onConflict <> 
+	   :returningList <> 
+	   :groupClause <> 
+	   :groupingSets <> 
+	   :havingQual <> 
+	   :windowClause <> 
+	   :distinctClause <> 
+	   :sortClause <> 
+	   :limitOffset <> 
+	   :limitCount <> 
+	   :limitOption 0 
+	   :rowMarks <> 
+	   :setOperations <> 
+	   :constraintDeps <> 
+	   :withCheckOptions <> 
+	   :stmt_location 0 
+	   :stmt_len 84
+	   }
+	
+2026-06-20 14:06:11.497 CST [52765] STATEMENT:  ALTER TABLE test_outfuncs_chk ADD CONSTRAINT chk_not_valid CHECK (a < 100) NOT VALID;
+2026-06-20 14:06:11.501 CST [52765] LOG:  parse tree:
+2026-06-20 14:06:11.501 CST [52765] DETAIL:     {QUERY 
+	   :commandType 5 
+	   :querySource 0 
+	   :canSetTag true 
+	   :utilityStmt ? 
+	   :resultRelation 0 
+	   :hasAggs false 
+	   :hasWindowFuncs false 
+	   :hasTargetSRFs false 
+	   :hasSubLinks false 
+	   :hasDistinctOn false 
+	   :hasRecursive false 
+	   :hasModifyingCTE false 
+	   :hasForUpdate false 
+	   :hasRowSecurity false 
+	   :cteList <> 
+	   :rtable <> 
+	   :jointree <> 
+	   :targetList <> 
+	   :override 0 
+	   :onConflict <> 
+	   :returningList <> 
+	   :groupClause <> 
+	   :groupingSets <> 
+	   :havingQual <> 
+	   :windowClause <> 
+	   :distinctClause <> 
+	   :sortClause <> 
+	   :limitOffset <> 
+	   :limitCount <> 
+	   :limitOption 0 
+	   :rowMarks <> 
+	   :setOperations <> 
+	   :constraintDeps <> 
+	   :withCheckOptions <> 
+	   :stmt_location 0 
+	   :stmt_len 27
+	   }
+	
+2026-06-20 14:06:11.501 CST [52765] STATEMENT:  SET debug_print_parse = off;
+2026-06-20 14:06:12.026 CST [52765] ERROR:  syntax error at or near "#" at character 1
+2026-06-20 14:06:12.026 CST [52765] STATEMENT:  # Line 170: relowner = matviewRel->rd_rel->relowner;
+2026-06-20 14:06:12.026 CST [52765] ERROR:  syntax error at or near "#" at character 1
+2026-06-20 14:06:12.026 CST [52765] STATEMENT:  # Line 177: GetUserIdAndSecContext(&save_userid, &save_sec_context);
+2026-06-20 14:06:12.026 CST [52765] ERROR:  syntax error at or near "#" at character 1
+2026-06-20 14:06:12.026 CST [52765] STATEMENT:  # Line 178: SetUserIdAndSecContext(relowner,
+	# Line 179: save_sec_context | SECURITY_RESTRICTED_OPERATION);
+2026-06-20 14:06:12.026 CST [52765] ERROR:  syntax error at or near "#" at character 1
+2026-06-20 14:06:12.026 CST [52765] STATEMENT:  # Line 180: save_nestlevel = NewGUCNestLevel();
+2026-06-20 14:06:12.137 CST [52765] ERROR:  cannot refresh materialized view "public.mv_products_138" concurrently
+2026-06-20 14:06:12.137 CST [52765] HINT:  Create a unique index with no WHERE clause on one or more columns of the materialized view.
+2026-06-20 14:06:12.137 CST [52765] STATEMENT:  REFRESH MATERIALIZED VIEW CONCURRENTLY mv_products_138;
+2026-06-20 14:06:14.863 CST [52765] ERROR:  cannot alter table "pt_dep_parent" because column "pt_dep_child.x" uses its row type
+2026-06-20 14:06:14.863 CST [52765] STATEMENT:  ALTER TABLE pt_dep_parent ALTER COLUMN val TYPE varchar(100);
+2026-06-20 14:06:15.011 CST [52746] LOG:  received fast shutdown request
+2026-06-20 14:06:15.020 CST [52746] LOG:  aborting any active transactions
+2026-06-20 14:06:15.040 CST [52746] LOG:  background worker "logical replication launcher" (PID 52753) exited with exit code 1
+2026-06-20 14:06:15.040 CST [52748] LOG:  shutting down
+2026-06-20 14:06:17.560 CST [52746] LOG:  database system is shut down

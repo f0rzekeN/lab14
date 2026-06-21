@@ -1,0 +1,34 @@
+-- ===== Commit 118 =====
+-- Source:  - 
+
+-- --- Test Case 1 ---
+-- Setup
+DROP TABLE IF EXISTS test_t1_u118 CASCADE;
+CREATE TABLE test_t1_u118 (id INT);
+
+-- Execution
+-- Try to create non-ON-SELECT rules with the name "_RETURN" (should fail)
+CREATE RULE "_RETURN" AS ON INSERT TO test_t1_u118 DO INSTEAD NOTHING;
+CREATE RULE "_RETURN" AS ON UPDATE TO test_t1_u118 DO INSTEAD NOTHING;
+CREATE RULE "_RETURN" AS ON DELETE TO test_t1_u118 DO INSTEAD NOTHING;
+
+-- Teardown
+DROP TABLE IF EXISTS test_t1_u118 CASCADE;
+
+-- --- Test Case 2 ---
+-- Setup
+DROP VIEW IF EXISTS test_v2_u118 CASCADE;
+DROP TABLE IF EXISTS test_t2_u118 CASCADE;
+CREATE TABLE test_t2_u118 (id INT);
+CREATE VIEW test_v2_u118 AS SELECT * FROM test_t2_u118;
+
+-- Execution
+-- Try to replace the view's ON SELECT rule with other rule types (should fail)
+CREATE OR REPLACE RULE "_RETURN" AS ON INSERT TO test_v2_u118 DO INSTEAD NOTHING;
+CREATE OR REPLACE RULE "_RETURN" AS ON UPDATE TO test_v2_u118 DO INSTEAD NOTHING;
+CREATE OR REPLACE RULE "_RETURN" AS ON DELETE TO test_v2_u118 DO INSTEAD NOTHING;
+
+-- Teardown
+DROP VIEW IF EXISTS test_v2_u118 CASCADE;
+DROP TABLE IF EXISTS test_t2_u118 CASCADE;
+

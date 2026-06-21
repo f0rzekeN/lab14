@@ -1,0 +1,23 @@
+2026-06-19 18:47:53.801 CST [154516] LOG:  starting PostgreSQL 13.23 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+2026-06-19 18:47:53.801 CST [154516] LOG:  listening on IPv4 address "127.0.0.1", port 55432
+2026-06-19 18:47:53.810 CST [154516] LOG:  listening on Unix socket "/tmp/pgcov-55432/.s.PGSQL.55432"
+2026-06-19 18:47:53.829 CST [154517] LOG:  database system was shut down at 2026-06-19 18:47:52 CST
+2026-06-19 18:47:53.863 CST [154516] LOG:  database system is ready to accept connections
+2026-06-19 18:47:57.555 CST [154537] ERROR:  SELECT rule's target entry 1 has different column name from column "id"
+2026-06-19 18:47:57.555 CST [154537] DETAIL:  SELECT target entry is named "generate_series".
+2026-06-19 18:47:57.555 CST [154537] STATEMENT:  CREATE RULE rule_func AS ON SELECT TO rule_func_test DO INSTEAD
+	  SELECT * FROM generate_series(1, 5);
+2026-06-19 18:48:19.931 CST [154537] ERROR:  new multixact has more than one updating member: 0 2[578 (upd), 579 (nokeyupd)]
+2026-06-19 18:48:19.931 CST [154537] STATEMENT:  SELECT finlab_mx111_force();
+2026-06-19 18:48:19.953 CST [154537] WARNING:  skipping "pg_database" --- only superuser can vacuum it
+2026-06-19 18:48:19.954 CST [154537] WARNING:  skipping "pg_class" --- only superuser or database owner can vacuum it
+2026-06-19 18:48:19.954 CST [154537] WARNING:  skipping "test_vac_perm" --- only table or database owner can vacuum it
+2026-06-19 18:48:19.955 CST [154537] WARNING:  skipping "pg_database" --- only superuser can analyze it
+2026-06-19 18:48:19.955 CST [154537] WARNING:  skipping "pg_class" --- only superuser or database owner can analyze it
+2026-06-19 18:48:19.956 CST [154537] WARNING:  skipping "test_vac_perm" --- only table or database owner can analyze it
+2026-06-19 18:48:20.297 CST [154516] LOG:  received fast shutdown request
+2026-06-19 18:48:20.303 CST [154516] LOG:  aborting any active transactions
+2026-06-19 18:48:20.303 CST [154537] FATAL:  terminating connection due to administrator command
+2026-06-19 18:48:20.325 CST [154516] LOG:  background worker "logical replication launcher" (PID 154523) exited with exit code 1
+2026-06-19 18:48:20.327 CST [154518] LOG:  shutting down
+2026-06-19 18:48:20.553 CST [154516] LOG:  database system is shut down

@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 *)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_116_only.json --name commit_116_test --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_118_only.json --name commit_118_test --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_111_only.json --name commit_111_test --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_111_only.json --name commit_111_test)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_120_only.json --name commit_120_test --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_120_only.json --name commit_120_test)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_101_21lines.json --name test_21lines --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_101_fixed.json --name test_101_fixed --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_101_cte.json --name test_101_cte --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission.json --name test_original --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_101_test.json --name test_101 --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_101_21attempt.json --name test_21attempt --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_101_only.json --name test_101_only --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_101_final.json --name test_101_final --skip-build)",
+      "Bash(./run_local_eval.sh --submission /home/f0rzeken/Lab14/outputs/submission_fixed.json --name fixed_test --skip-build)",
+      "Bash(./run_local_eval.sh --submission /home/f0rzeken/Lab14/outputs/submission_fixed.json --name fixed_tc3 --skip-build)",
+      "Bash(/home/f0rzeken/Lab14/postgresql-13.23/install_coverage/bin/psql *)",
+      "Bash(/home/f0rzeken/Lab14/postgresql-13.23/install_coverage/bin/pg_config --configure)",
+      "Bash(./run_local_eval.sh --submission /home/f0rzeken/Lab14/outputs/submission_custom_func.json --name custom_func --skip-build)",
+      "Bash(gcov --version)",
+      "Bash(lcov --version)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_improved_v2.json --name improved_v2 --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_improved_v3.json --name improved_v3 --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_improved_v2.json --name improved_v2_restored --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_improved_v4.json --name improved_v4 --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_improved_v5.json --name improved_v5 --skip-build)",
+      "Bash(psql *)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_improved_v6.json --name improved_v6 --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_improved_v7.json --name improved_v7 --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_improved_v8.json --name improved_v8 --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_improved_v9.json --name improved_v9 --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_improved_v10.json --name improved_v10 --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_improved_v11.json --name improved_v11 --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_improved_v12.json --name improved_v12 --skip-build)",
+      "Bash(./run_local_eval.sh --submission outputs/submission_improved_v13.json --name improved_v13 --skip-build)"
+    ]
+  }
+}

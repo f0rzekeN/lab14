@@ -1,0 +1,25 @@
+-- ===== Commit 132 =====
+-- Source:  - 
+
+-- --- Test Case 1 ---
+DROP TABLE IF EXISTS t132_1, t132_2, t132_3 CASCADE;
+CREATE TABLE t132_1 (id INT);
+CREATE TABLE t132_2 (id INT);
+CREATE TABLE t132_3 (id INT);
+INSERT INTO t132_1 VALUES (1);
+INSERT INTO t132_2 VALUES (1);
+INSERT INTO t132_3 VALUES (1);
+
+SELECT *
+FROM t132_1
+JOIN t132_2 ON t132_1.id = t132_2.id
+FOR UPDATE OF t132_1;
+
+SELECT *
+FROM t132_1
+JOIN t132_2 ON t132_1.id = t132_2.id
+JOIN t132_3 AS unnamed_join ON t132_1.id = unnamed_join.id
+FOR UPDATE OF unnamed_join;
+
+DROP TABLE IF EXISTS t132_1, t132_2, t132_3 CASCADE;
+

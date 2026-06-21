@@ -1,0 +1,11 @@
+Local evaluation summary
+result_file: /home/f0rzeken/Lab14/outputs/local_eval/improved_v10/eval_result.json
+n_items: 50
+total_meaningful_added: 460
+total_matched: 200
+total_not_found: 2
+total_covered: 131
+global_recall: 0.4348
+global_precision: 0.655
+global_precision_excl_ctrl: 0.672
+global_precision_excl_not_found: 0.6616

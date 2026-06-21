@@ -1,0 +1,273 @@
+2026-06-21 00:29:22.837 CST [510428] LOG:  starting PostgreSQL 13.23 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+2026-06-21 00:29:22.839 CST [510428] LOG:  listening on IPv4 address "127.0.0.1", port 55432
+2026-06-21 00:29:22.848 CST [510428] LOG:  listening on Unix socket "/tmp/pgcov-55432/.s.PGSQL.55432"
+2026-06-21 00:29:22.866 CST [510429] LOG:  database system was shut down at 2026-06-21 00:29:21 CST
+2026-06-21 00:29:22.905 CST [510428] LOG:  database system is ready to accept connections
+2026-06-21 00:29:27.154 CST [510447] WARNING:  skipping "pg_database" --- only superuser can vacuum it
+2026-06-21 00:29:27.155 CST [510447] WARNING:  skipping "pg_class" --- only superuser or database owner can vacuum it
+2026-06-21 00:29:27.156 CST [510447] WARNING:  skipping "test_vac_perm" --- only table or database owner can vacuum it
+2026-06-21 00:29:27.156 CST [510447] WARNING:  skipping "pg_database" --- only superuser can analyze it
+2026-06-21 00:29:27.156 CST [510447] WARNING:  skipping "pg_class" --- only superuser or database owner can analyze it
+2026-06-21 00:29:27.157 CST [510447] WARNING:  skipping "test_vac_perm" --- only table or database owner can analyze it
+2026-06-21 00:29:27.828 CST [510447] ERROR:  non-view rule for "test_t1_u118" must not be named "_RETURN"
+2026-06-21 00:29:27.828 CST [510447] STATEMENT:  CREATE RULE "_RETURN" AS ON INSERT TO test_t1_u118 DO INSTEAD NOTHING;
+2026-06-21 00:29:27.829 CST [510447] ERROR:  non-view rule for "test_t1_u118" must not be named "_RETURN"
+2026-06-21 00:29:27.829 CST [510447] STATEMENT:  CREATE RULE "_RETURN" AS ON UPDATE TO test_t1_u118 DO INSTEAD NOTHING;
+2026-06-21 00:29:27.829 CST [510447] ERROR:  non-view rule for "test_t1_u118" must not be named "_RETURN"
+2026-06-21 00:29:27.829 CST [510447] STATEMENT:  CREATE RULE "_RETURN" AS ON DELETE TO test_t1_u118 DO INSTEAD NOTHING;
+2026-06-21 00:29:27.842 CST [510447] ERROR:  non-view rule for "test_v2_u118" must not be named "_RETURN"
+2026-06-21 00:29:27.842 CST [510447] STATEMENT:  CREATE OR REPLACE RULE "_RETURN" AS ON INSERT TO test_v2_u118 DO INSTEAD NOTHING;
+2026-06-21 00:29:27.843 CST [510447] ERROR:  non-view rule for "test_v2_u118" must not be named "_RETURN"
+2026-06-21 00:29:27.843 CST [510447] STATEMENT:  CREATE OR REPLACE RULE "_RETURN" AS ON UPDATE TO test_v2_u118 DO INSTEAD NOTHING;
+2026-06-21 00:29:27.843 CST [510447] ERROR:  non-view rule for "test_v2_u118" must not be named "_RETURN"
+2026-06-21 00:29:27.843 CST [510447] STATEMENT:  CREATE OR REPLACE RULE "_RETURN" AS ON DELETE TO test_v2_u118 DO INSTEAD NOTHING;
+2026-06-21 00:29:28.656 CST [510447] WARNING:  there is no transaction in progress
+2026-06-21 00:29:29.652 CST [510447] LOG:  parse tree:
+2026-06-21 00:29:29.652 CST [510447] DETAIL:     {QUERY 
+	   :commandType 5 
+	   :querySource 0 
+	   :canSetTag true 
+	   :utilityStmt ? 
+	   :resultRelation 0 
+	   :hasAggs false 
+	   :hasWindowFuncs false 
+	   :hasTargetSRFs false 
+	   :hasSubLinks false 
+	   :hasDistinctOn false 
+	   :hasRecursive false 
+	   :hasModifyingCTE false 
+	   :hasForUpdate false 
+	   :hasRowSecurity false 
+	   :cteList <> 
+	   :rtable <> 
+	   :jointree <> 
+	   :targetList <> 
+	   :override 0 
+	   :onConflict <> 
+	   :returningList <> 
+	   :groupClause <> 
+	   :groupingSets <> 
+	   :havingQual <> 
+	   :windowClause <> 
+	   :distinctClause <> 
+	   :sortClause <> 
+	   :limitOffset <> 
+	   :limitCount <> 
+	   :limitOption 0 
+	   :rowMarks <> 
+	   :setOperations <> 
+	   :constraintDeps <> 
+	   :withCheckOptions <> 
+	   :stmt_location 0 
+	   :stmt_len 46
+	   }
+	
+2026-06-21 00:29:29.652 CST [510447] STATEMENT:  DROP TABLE IF EXISTS test_outfuncs_chk CASCADE;
+2026-06-21 00:29:29.653 CST [510447] LOG:  parse tree:
+2026-06-21 00:29:29.653 CST [510447] DETAIL:     {QUERY 
+	   :commandType 5 
+	   :querySource 0 
+	   :canSetTag true 
+	   :utilityStmt 
+	      {CREATESTMT 
+	      :relation 
+	         {RANGEVAR 
+	         :schemaname <> 
+	         :relname test_outfuncs_chk 
+	         :inh true 
+	         :relpersistence p 
+	         :alias <> 
+	         :location 13
+	         }
+	      :tableElts (
+	         {COLUMNDEF 
+	         :colname a 
+	         :typeName 
+	            {TYPENAME 
+	            :names ("pg_catalog" "int4")
+	            :typeOid 0 
+	            :setof false 
+	            :pct_type false 
+	            :typmods <> 
+	            :typemod -1 
+	            :arrayBounds <> 
+	            :location 34
+	            }
+	         :inhcount 0 
+	         :is_local true 
+	         :is_not_null false 
+	         :is_from_type false 
+	         :storage <> 
+	         :raw_default <> 
+	         :cooked_default <> 
+	         :identity <> 
+	         :identitySequence <> 
+	         :generated <> 
+	         :collClause <> 
+	         :collOid 0 
+	         :constraints <> 
+	         :fdwoptions <> 
+	         :location 32
+	         }
+	         {CONSTRAINT 
+	         :conname chk_valid 
+	         :deferrable false 
+	         :initdeferred false 
+	         :location 39 
+	         :contype CHECK 
+	         :is_no_inherit false 
+	         :raw_expr 
+	            {AEXPR  
+	            :name (">")
+	            :lexpr 
+	               {COLUMNREF 
+	               :fields ("a")
+	               :location 67
+	               }
+	            :rexpr 
+	               {A_CONST 
+	               :val 0 
+	               :location 71
+	               }
+	            :location 69
+	            }
+	         :cooked_expr <> 
+	         :skip_validation false 
+	         :initially_valid true
+	         }
+	      )
+	      :inhRelations <> 
+	      :partspec <> 
+	      :partbound <> 
+	      :ofTypename <> 
+	      :constraints <> 
+	      :options <> 
+	      :oncommit 0 
+	      :tablespacename <> 
+	      :accessMethod <> 
+	      :if_not_exists false
+	      }
+	   :resultRelation 0 
+	   :hasAggs false 
+	   :hasWindowFuncs false 
+	   :hasTargetSRFs false 
+	   :hasSubLinks false 
+	   :hasDistinctOn false 
+	   :hasRecursive false 
+	   :hasModifyingCTE false 
+	   :hasForUpdate false 
+	   :hasRowSecurity false 
+	   :cteList <> 
+	   :rtable <> 
+	   :jointree <> 
+	   :targetList <> 
+	   :override 0 
+	   :onConflict <> 
+	   :returningList <> 
+	   :groupClause <> 
+	   :groupingSets <> 
+	   :havingQual <> 
+	   :windowClause <> 
+	   :distinctClause <> 
+	   :sortClause <> 
+	   :limitOffset <> 
+	   :limitCount <> 
+	   :limitOption 0 
+	   :rowMarks <> 
+	   :setOperations <> 
+	   :constraintDeps <> 
+	   :withCheckOptions <> 
+	   :stmt_location 0 
+	   :stmt_len 74
+	   }
+	
+2026-06-21 00:29:29.653 CST [510447] STATEMENT:  CREATE TABLE test_outfuncs_chk (a INT, CONSTRAINT chk_valid CHECK (a > 0));
+2026-06-21 00:29:29.656 CST [510447] LOG:  parse tree:
+2026-06-21 00:29:29.656 CST [510447] DETAIL:     {QUERY 
+	   :commandType 5 
+	   :querySource 0 
+	   :canSetTag true 
+	   :utilityStmt ? 
+	   :resultRelation 0 
+	   :hasAggs false 
+	   :hasWindowFuncs false 
+	   :hasTargetSRFs false 
+	   :hasSubLinks false 
+	   :hasDistinctOn false 
+	   :hasRecursive false 
+	   :hasModifyingCTE false 
+	   :hasForUpdate false 
+	   :hasRowSecurity false 
+	   :cteList <> 
+	   :rtable <> 
+	   :jointree <> 
+	   :targetList <> 
+	   :override 0 
+	   :onConflict <> 
+	   :returningList <> 
+	   :groupClause <> 
+	   :groupingSets <> 
+	   :havingQual <> 
+	   :windowClause <> 
+	   :distinctClause <> 
+	   :sortClause <> 
+	   :limitOffset <> 
+	   :limitCount <> 
+	   :limitOption 0 
+	   :rowMarks <> 
+	   :setOperations <> 
+	   :constraintDeps <> 
+	   :withCheckOptions <> 
+	   :stmt_location 0 
+	   :stmt_len 84
+	   }
+	
+2026-06-21 00:29:29.656 CST [510447] STATEMENT:  ALTER TABLE test_outfuncs_chk ADD CONSTRAINT chk_not_valid CHECK (a < 100) NOT VALID;
+2026-06-21 00:29:29.658 CST [510447] LOG:  parse tree:
+2026-06-21 00:29:29.658 CST [510447] DETAIL:     {QUERY 
+	   :commandType 5 
+	   :querySource 0 
+	   :canSetTag true 
+	   :utilityStmt ? 
+	   :resultRelation 0 
+	   :hasAggs false 
+	   :hasWindowFuncs false 
+	   :hasTargetSRFs false 
+	   :hasSubLinks false 
+	   :hasDistinctOn false 
+	   :hasRecursive false 
+	   :hasModifyingCTE false 
+	   :hasForUpdate false 
+	   :hasRowSecurity false 
+	   :cteList <> 
+	   :rtable <> 
+	   :jointree <> 
+	   :targetList <> 
+	   :override 0 
+	   :onConflict <> 
+	   :returningList <> 
+	   :groupClause <> 
+	   :groupingSets <> 
+	   :havingQual <> 
+	   :windowClause <> 
+	   :distinctClause <> 
+	   :sortClause <> 
+	   :limitOffset <> 
+	   :limitCount <> 
+	   :limitOption 0 
+	   :rowMarks <> 
+	   :setOperations <> 
+	   :constraintDeps <> 
+	   :withCheckOptions <> 
+	   :stmt_location 0 
+	   :stmt_len 27
+	   }
+	
+2026-06-21 00:29:29.658 CST [510447] STATEMENT:  SET debug_print_parse = off;
+2026-06-21 00:29:32.093 CST [510447] ERROR:  cannot alter table "pt_dep_parent" because column "pt_dep_child.x" uses its row type
+2026-06-21 00:29:32.093 CST [510447] STATEMENT:  ALTER TABLE pt_dep_parent ALTER COLUMN val TYPE varchar(100);
+2026-06-21 00:29:32.139 CST [510428] LOG:  received fast shutdown request
+2026-06-21 00:29:32.145 CST [510428] LOG:  aborting any active transactions
+2026-06-21 00:29:32.179 CST [510428] LOG:  background worker "logical replication launcher" (PID 510435) exited with exit code 1
+2026-06-21 00:29:32.180 CST [510430] LOG:  shutting down
+2026-06-21 00:29:32.408 CST [510428] LOG:  database system is shut down

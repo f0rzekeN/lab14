@@ -1,0 +1,900 @@
+2026-06-21 12:15:13.969 CST [752023] LOG:  starting PostgreSQL 13.23 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+2026-06-21 12:15:13.970 CST [752023] LOG:  listening on IPv4 address "127.0.0.1", port 55432
+2026-06-21 12:15:13.981 CST [752023] LOG:  listening on Unix socket "/tmp/pgcov-55432/.s.PGSQL.55432"
+2026-06-21 12:15:13.995 CST [752024] LOG:  database system was shut down at 2026-06-21 12:15:12 CST
+2026-06-21 12:15:14.014 CST [752023] LOG:  database system is ready to accept connections
+2026-06-21 12:15:17.859 CST [752042] ERROR:  table name "same_name" specified more than once
+2026-06-21 12:15:17.859 CST [752042] STATEMENT:  CREATE VIEW ma_101_v2_cte AS
+	  WITH same_name AS (SELECT 1 AS id)
+	  SELECT *
+	  FROM same_name
+	  JOIN ma_101_s1.same_name USING (id);
+2026-06-21 12:15:17.860 CST [752042] ERROR:  relation "ma_101_v2_cte" does not exist at character 23
+2026-06-21 12:15:17.860 CST [752042] STATEMENT:  SELECT pg_get_viewdef('ma_101_v2_cte'::regclass, true);
+2026-06-21 12:15:17.873 CST [752042] ERROR:  VALUES in FROM must have an alias at character 61
+2026-06-21 12:15:17.873 CST [752042] HINT:  For example, FROM (VALUES ...) [AS] foo.
+2026-06-21 12:15:17.873 CST [752042] STATEMENT:  CREATE VIEW ma_101_v3_values AS
+	  SELECT 1 AS marker
+	  FROM (VALUES (1), (2));
+2026-06-21 12:15:17.873 CST [752042] ERROR:  relation "ma_101_v3_values" does not exist at character 23
+2026-06-21 12:15:17.873 CST [752042] STATEMENT:  SELECT pg_get_viewdef('ma_101_v3_values'::regclass, true);
+2026-06-21 12:15:18.317 CST [752042] ERROR:  missing FROM-clause entry for table "t3" at character 43
+2026-06-21 12:15:18.317 CST [752042] STATEMENT:  EXPLAIN (COSTS OFF)
+	SELECT t1.id, t2.val, t3.val
+	FROM test_t1 t1
+	JOIN test_t2 t2 ON t2.id = t1.id
+	WHERE EXISTS (
+	    SELECT 1 FROM test_t3 t3 WHERE t3.id = t1.id
+	);
+2026-06-21 12:15:19.248 CST [752042] ERROR:  relation "nonexistent_table" does not exist at character 72
+2026-06-21 12:15:19.248 CST [752042] STATEMENT:  CREATE FUNCTION test_func_normal() RETURNS INT AS $$
+	    SELECT * FROM nonexistent_table; -- Syntax error: missing FROM clause or similar if we force it
+	    -- Actually, let's force a syntax error in the body
+	    SELECT 1;
+	$$ LANGUAGE sql;
+2026-06-21 12:15:19.258 CST [752042] ERROR:  syntax error at or near ";" at character 70
+2026-06-21 12:15:19.258 CST [752042] STATEMENT:  CREATE FUNCTION test_func_error() RETURNS INT AS $$
+	    SELECT * FROM; -- Syntax error
+	$$ LANGUAGE sql;
+2026-06-21 12:15:19.494 CST [752042] ERROR:  non-view rule for "test_t1" must not be named "_RETURN"
+2026-06-21 12:15:19.494 CST [752042] STATEMENT:  CREATE RULE "_RETURN" AS ON INSERT TO test_t1 DO INSTEAD NOTHING;
+2026-06-21 12:15:19.508 CST [752042] ERROR:  non-view rule for "test_t2_view" must not be named "_RETURN"
+2026-06-21 12:15:19.508 CST [752042] STATEMENT:  CREATE RULE "_RETURN" AS ON INSERT TO test_t2_view DO INSTEAD NOTHING;
+2026-06-21 12:15:19.523 CST [752042] ERROR:  non-view rule for "test_t3" must not be named "_RETURN"
+2026-06-21 12:15:19.523 CST [752042] STATEMENT:  CREATE RULE "_RETURN" AS ON UPDATE TO test_t3 DO INSTEAD NOTHING;
+2026-06-21 12:15:19.532 CST [752042] ERROR:  non-view rule for "test_t4" must not be named "_RETURN"
+2026-06-21 12:15:19.532 CST [752042] STATEMENT:  CREATE RULE "_RETURN" AS ON DELETE TO test_t4 DO INSTEAD NOTHING;
+2026-06-21 12:15:19.547 CST [752042] ERROR:  non-view rule for "test_t5_view" must not be named "_RETURN"
+2026-06-21 12:15:19.547 CST [752042] STATEMENT:  CREATE OR REPLACE RULE "_RETURN" AS ON INSERT TO test_t5_view DO INSTEAD NOTHING;
+2026-06-21 12:15:19.590 CST [752042] ERROR:  duplicate key value violates unique constraint "base_table_pkey"
+2026-06-21 12:15:19.590 CST [752042] DETAIL:  Key (id)=(1) already exists.
+2026-06-21 12:15:19.590 CST [752042] STATEMENT:  INSERT INTO updatable_view (id, val)
+	VALUES (1, DEFAULT), (2, DEFAULT), (3, 'explicit');
+2026-06-21 12:15:19.724 CST [752042] ERROR:  duplicate key value violates unique constraint "base_table4_pkey"
+2026-06-21 12:15:19.724 CST [752042] DETAIL:  Key (id)=(1) already exists.
+2026-06-21 12:15:19.724 CST [752042] STATEMENT:  INSERT INTO updatable_view4 (id, val)
+	VALUES (1, DEFAULT), (2, 'explicit'), (3, NULL), (4, DEFAULT);
+2026-06-21 12:15:20.019 CST [752042] ERROR:  unique constraint on partitioned table must include all partitioning columns
+2026-06-21 12:15:20.019 CST [752042] DETAIL:  UNIQUE constraint on table "test_unique_part" lacks column "id" which is part of the partition key.
+2026-06-21 12:15:20.019 CST [752042] STATEMENT:  CREATE TABLE test_unique_part (
+	    id INT,
+	    code TEXT UNIQUE
+	) PARTITION BY RANGE (id);
+2026-06-21 12:15:20.019 CST [752042] ERROR:  relation "test_unique_part" does not exist
+2026-06-21 12:15:20.019 CST [752042] STATEMENT:  CREATE TABLE test_unique_part_p1 PARTITION OF test_unique_part FOR VALUES FROM (1) TO (100);
+2026-06-21 12:15:20.019 CST [752042] ERROR:  relation "test_unique_part" does not exist
+2026-06-21 12:15:20.019 CST [752042] STATEMENT:  CREATE TABLE test_unique_part_p2 PARTITION OF test_unique_part FOR VALUES FROM (100) TO (200);
+2026-06-21 12:15:20.019 CST [752042] ERROR:  relation "test_unique_part" does not exist at character 13
+2026-06-21 12:15:20.019 CST [752042] STATEMENT:  INSERT INTO test_unique_part VALUES (1, 'A');
+2026-06-21 12:15:20.020 CST [752042] ERROR:  relation "test_unique_part" does not exist at character 13
+2026-06-21 12:15:20.020 CST [752042] STATEMENT:  INSERT INTO test_unique_part VALUES (2, 'B');
+2026-06-21 12:15:20.020 CST [752042] ERROR:  relation "test_unique_part" does not exist at character 15
+2026-06-21 12:15:20.020 CST [752042] STATEMENT:  SELECT * FROM test_unique_part WHERE code = 'A';
+2026-06-21 12:15:20.041 CST [752042] ERROR:  exclusion constraints are not supported on partitioned tables at character 32
+2026-06-21 12:15:20.041 CST [752042] STATEMENT:  ALTER TABLE test_excl_part ADD EXCLUDE USING gist (ts WITH &&);
+2026-06-21 12:15:20.088 CST [752042] ERROR:  child table is missing constraint "aaa_p1_121_parent_check"
+2026-06-21 12:15:20.088 CST [752042] STATEMENT:  ALTER TABLE p1_121_parent ATTACH PARTITION p1_121_child FOR VALUES FROM (0) TO (100);
+2026-06-21 12:15:20.089 CST [752042] ERROR:  relation "p1_121_child" is not a partition of relation "p1_121_parent"
+2026-06-21 12:15:20.089 CST [752042] STATEMENT:  ALTER TABLE p1_121_parent DETACH PARTITION p1_121_child;
+2026-06-21 12:15:20.089 CST [752042] ERROR:  child table is missing constraint "aaa_p1_121_parent_check"
+2026-06-21 12:15:20.089 CST [752042] STATEMENT:  ALTER TABLE p1_121_parent ATTACH PARTITION p1_121_child FOR VALUES FROM (0) TO (100);
+2026-06-21 12:15:20.113 CST [752042] ERROR:  removing partition "p1_121_self_child" violates foreign key constraint "p1_121_self_parent_parent_id_fkey"
+2026-06-21 12:15:20.113 CST [752042] DETAIL:  Key (parent_id)=(1) is still referenced from table "p1_121_self_parent".
+2026-06-21 12:15:20.113 CST [752042] STATEMENT:  ALTER TABLE p1_121_self_parent DETACH PARTITION p1_121_self_child;
+2026-06-21 12:15:20.114 CST [752042] ERROR:  "p1_121_self_child" is already a partition
+2026-06-21 12:15:20.114 CST [752042] STATEMENT:  ALTER TABLE p1_121_self_parent ATTACH PARTITION p1_121_self_child FOR VALUES FROM (0) TO (100);
+2026-06-21 12:15:20.170 CST [752042] LOG:  parse tree:
+2026-06-21 12:15:20.170 CST [752042] DETAIL:     {QUERY 
+	   :commandType 5 
+	   :querySource 0 
+	   :canSetTag true 
+	   :utilityStmt ? 
+	   :resultRelation 0 
+	   :hasAggs false 
+	   :hasWindowFuncs false 
+	   :hasTargetSRFs false 
+	   :hasSubLinks false 
+	   :hasDistinctOn false 
+	   :hasRecursive false 
+	   :hasModifyingCTE false 
+	   :hasForUpdate false 
+	   :hasRowSecurity false 
+	   :cteList <> 
+	   :rtable <> 
+	   :jointree <> 
+	   :targetList <> 
+	   :override 0 
+	   :onConflict <> 
+	   :returningList <> 
+	   :groupClause <> 
+	   :groupingSets <> 
+	   :havingQual <> 
+	   :windowClause <> 
+	   :distinctClause <> 
+	   :sortClause <> 
+	   :limitOffset <> 
+	   :limitCount <> 
+	   :limitOption 0 
+	   :rowMarks <> 
+	   :setOperations <> 
+	   :constraintDeps <> 
+	   :withCheckOptions <> 
+	   :stmt_location 0 
+	   :stmt_len 28
+	   }
+	
+2026-06-21 12:15:20.170 CST [752042] STATEMENT:  SET debug_pretty_print = off;
+2026-06-21 12:15:20.171 CST [752042] LOG:  parse tree:
+2026-06-21 12:15:20.171 CST [752042] DETAIL:  {QUERY :commandType 5 :querySource 0 :canSetTag true :utilityStmt ?
+	:resultRelation 0 :hasAggs false :hasWindowFuncs false :hasTargetSRFs false
+	:hasSubLinks false :hasDistinctOn false :hasRecursive false :hasModifyingCTE
+	false :hasForUpdate false :hasRowSecurity false :cteList <> :rtable <>
+	:jointree <> :targetList <> :override 0 :onConflict <> :returningList <>
+	:groupClause <> :groupingSets <> :havingQual <> :windowClause <>
+	:distinctClause <> :sortClause <> :limitOffset <> :limitCount <> :limitOption
+	0 :rowMarks <> :setOperations <> :constraintDeps <> :withCheckOptions <>
+	:stmt_location 0 :stmt_len 46}
+	
+2026-06-21 12:15:20.171 CST [752042] STATEMENT:  DROP TABLE IF EXISTS ma_130_probe_base CASCADE;
+2026-06-21 12:15:20.171 CST [752042] DEBUG:  relation "ma_130_probe_base" does not exist
+2026-06-21 12:15:20.171 CST [752042] NOTICE:  table "ma_130_probe_base" does not exist, skipping
+2026-06-21 12:15:20.172 CST [752042] LOG:  parse tree:
+2026-06-21 12:15:20.172 CST [752042] DETAIL:  {QUERY :commandType 5 :querySource 0 :canSetTag true :utilityStmt {CREATESTMT
+	:relation {RANGEVAR :schemaname <> :relname ma_130_probe_base :inh true
+	:relpersistence p :alias <> :location 13} :tableElts ({COLUMNDEF :colname id
+	:typeName {TYPENAME :names ("pg_catalog" "int4") :typeOid 0 :setof false
+	:pct_type false :typmods <> :typemod -1 :arrayBounds <> :location 38}
+	:inhcount 0 :is_local true :is_not_null false :is_from_type false :storage <>
+	:raw_default <> :cooked_default <> :identity <> :identitySequence <>
+	:generated <> :collClause <> :collOid 0 :constraints <> :fdwoptions <>
+	:location 35} {COLUMNDEF :colname val :typeName {TYPENAME :names ("pg_catalog"
+	"int4") :typeOid 0 :setof false :pct_type false :typmods <> :typemod -1
+	:arrayBounds <> :location 49} :inhcount 0 :is_local true :is_not_null false
+	:is_from_type false :storage <> :raw_default <> :cooked_default <> :identity
+	<> :identitySequence <> :generated <> :collClause <> :collOid 0 :constraints
+	<> :fdwoptions <> :location 45} {CONSTRAINT :conname ma_130_probe_inline_check
+	:deferrable false :initdeferred false :location 56 :contype CHECK
+	:is_no_inherit false :raw_expr {AEXPR  :name (">") :lexpr {COLUMNREF :fields
+	("id") :location 100} :rexpr {A_CONST :val 0 :location 105} :location 103}
+	:cooked_expr <> :skip_validation false :initially_valid true}) :inhRelations
+	<> :partspec <> :partbound <> :ofTypename <> :constraints <> :options <>
+	:oncommit 0 :tablespacename <> :accessMethod <> :if_not_exists false}
+	:resultRelation 0 :hasAggs false :hasWindowFuncs false :hasTargetSRFs false
+	:hasSubLinks false :hasDistinctOn false :hasRecursive false :hasModifyingCTE
+	false :hasForUpdate false :hasRowSecurity false :cteList <> :rtable <>
+	:jointree <> :targetList <> :override 0 :onConflict <> :returningList <>
+	:groupClause <> :groupingSets <> :havingQual <> :windowClause <>
+	:distinctClause <> :sortClause <> :limitOffset <> :limitCount <> :limitOption
+	0 :rowMarks <> :setOperations <> :constraintDeps <> :withCheckOptions <>
+	:stmt_location 0 :stmt_len 109}
+	
+2026-06-21 12:15:20.172 CST [752042] STATEMENT:  CREATE TABLE ma_130_probe_base (
+	  id int,
+	  val int,
+	  CONSTRAINT ma_130_probe_inline_check CHECK (id > 0)
+	);
+2026-06-21 12:15:20.176 CST [752042] LOG:  parse tree:
+2026-06-21 12:15:20.176 CST [752042] DETAIL:  {QUERY :commandType 5 :querySource 0 :canSetTag true :utilityStmt ?
+	:resultRelation 0 :hasAggs false :hasWindowFuncs false :hasTargetSRFs false
+	:hasSubLinks false :hasDistinctOn false :hasRecursive false :hasModifyingCTE
+	false :hasForUpdate false :hasRowSecurity false :cteList <> :rtable <>
+	:jointree <> :targetList <> :override 0 :onConflict <> :returningList <>
+	:groupClause <> :groupingSets <> :havingQual <> :windowClause <>
+	:distinctClause <> :sortClause <> :limitOffset <> :limitCount <> :limitOption
+	0 :rowMarks <> :setOperations <> :constraintDeps <> :withCheckOptions <>
+	:stmt_location 0 :stmt_len 95}
+	
+2026-06-21 12:15:20.176 CST [752042] STATEMENT:  ALTER TABLE ma_130_probe_base
+	  ADD CONSTRAINT ma_130_probe_not_valid CHECK (val > 0) NOT VALID;
+2026-06-21 12:15:20.179 CST [752042] LOG:  parse tree:
+2026-06-21 12:15:20.179 CST [752042] DETAIL:  {QUERY :commandType 5 :querySource 0 :canSetTag true :utilityStmt ?
+	:resultRelation 0 :hasAggs false :hasWindowFuncs false :hasTargetSRFs false
+	:hasSubLinks false :hasDistinctOn false :hasRecursive false :hasModifyingCTE
+	false :hasForUpdate false :hasRowSecurity false :cteList <> :rtable <>
+	:jointree <> :targetList <> :override 0 :onConflict <> :returningList <>
+	:groupClause <> :groupingSets <> :havingQual <> :windowClause <>
+	:distinctClause <> :sortClause <> :limitOffset <> :limitCount <> :limitOption
+	0 :rowMarks <> :setOperations <> :constraintDeps <> :withCheckOptions <>
+	:stmt_location 0 :stmt_len 86}
+	
+2026-06-21 12:15:20.179 CST [752042] STATEMENT:  ALTER TABLE ma_130_probe_base
+	  ADD CONSTRAINT ma_130_probe_valid CHECK (id + val > 0);
+2026-06-21 12:15:20.180 CST [752042] DEBUG:  verifying table "ma_130_probe_base"
+2026-06-21 12:15:20.183 CST [752042] LOG:  parse tree:
+2026-06-21 12:15:20.183 CST [752042] DETAIL:  {QUERY :commandType 5 :querySource 0 :canSetTag true :utilityStmt ?
+	:resultRelation 0 :hasAggs false :hasWindowFuncs false :hasTargetSRFs false
+	:hasSubLinks false :hasDistinctOn false :hasRecursive false :hasModifyingCTE
+	false :hasForUpdate false :hasRowSecurity false :cteList <> :rtable <>
+	:jointree <> :targetList <> :override 0 :onConflict <> :returningList <>
+	:groupClause <> :groupingSets <> :havingQual <> :windowClause <>
+	:distinctClause <> :sortClause <> :limitOffset <> :limitCount <> :limitOption
+	0 :rowMarks <> :setOperations <> :constraintDeps <> :withCheckOptions <>
+	:stmt_location 0 :stmt_len 27}
+	
+2026-06-21 12:15:20.183 CST [752042] STATEMENT:  SET debug_print_parse = off;
+2026-06-21 12:15:20.293 CST [752042] ERROR:  syntax error at or near "->" at character 1
+2026-06-21 12:15:20.293 CST [752042] STATEMENT:  -> 'MakeExpandedObjectReadOnly' path, we should use an aggregate that doesn't
+	-> have a finalfn or where the result is the transition value.
+	-> SUM is safer for the specific code path change.
+	-> Let's use SUM on a large object or just stick to SUM with a complex scenario.
+	-> Actually, the diff shows the change is specifically for when there is NO finalfn.
+	-> So we must use an aggregate without a finalfn. SUM, COUNT, MIN, MAX are good.
+	-> Let's use MIN/MAX on a text field to ensure pass-by-ref handling.
+	SELECT id, MIN(val::TEXT) FROM test_agg_array GROUP BY id;
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_agg_array CASCADE;
+	
+	-- ===== Test Case 91 (commit 123) =====
+	SELECT 1;
+	
+	-- ===== Test Case 92 (commit 124) =====
+	SELECT 1;
+	
+	-- ===== Test Case 93 (commit 125) =====
+	SELECT 1;
+	
+	-- ===== Test Case 94 (commit 126) =====
+	SELECT 1;
+	
+	-- ===== Test Case 95 (commit 127) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_parent1 CASCADE;
+	DROP TABLE IF EXISTS test_child1 CASCADE;
+	DROP TABLE IF EXISTS test_ref1 CASCADE;
+	
+	CREATE TABLE test_ref1 (id INT PRIMARY KEY);
+	CREATE TABLE test_parent1 (id INT PRIMARY KEY, ref_id INT REFERENCES test_ref1(id) CONSTRAINT parent_fk1);
+	CREATE TABLE test_child1 (id INT PRIMARY KEY, ref_id INT);
+	
+	-- Execution: Attach partition. The constraint name 'parent_fk1' is not used on child1, so it should be reused directly.
+	ALTER TABLE test_parent1 ATTACH PARTITION test_child1 FOR VALUES FROM (1) TO (10);
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_parent1 CASCADE;
+	DROP TABLE IF EXISTS test_child1 CASCADE;
+	DROP TABLE IF EXISTS test_ref1 CASCADE;
+	
+	-- ===== Test Case 96 (commit 127) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_parent2 CASCADE;
+	DROP TABLE IF EXISTS test_child2 CASCADE;
+	DROP TABLE IF EXISTS test_ref2 CASCADE;
+	
+	CREATE TABLE test_ref2 (id INT PRIMARY KEY);
+	CREATE TABLE test_parent2 (id INT PRIMARY KEY, ref_id INT REFERENCES test_ref2(id) CONSTRAINT parent_fk2);
+	CREATE TABLE test_child2 (id INT PRIMARY KEY, ref_id INT REFERENCES test_ref2(id) CONSTRAINT parent_fk2);
+	
+	-- Execution: Attach partition. The constraint name 'parent_fk2' is already used on child2, so a new name must be generated.
+	ALTER TABLE test_parent2 ATTACH PARTITION test_child2 FOR VALUES FROM (1) TO (10);
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_parent2 CASCADE;
+	DROP TABLE IF EXISTS test_child2 CASCADE;
+	DROP TABLE IF EXISTS test_ref2 CASCADE;
+	
+	-- ===== Test Case 97 (commit 127) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_parent3 CASCADE;
+	DROP TABLE IF EXISTS test_child3 CASCADE;
+	DROP TABLE IF EXISTS test_ref3a CASCADE;
+	DROP TABLE IF EXISTS test_ref3b CASCADE;
+	
+	CREATE TABLE test_ref3a (id INT PRIMARY KEY);
+	CREATE TABLE test_ref3b (id INT PRIMARY KEY);
+	CREATE TABLE test_parent3 (id INT PRIMARY KEY, ref_a INT REFERENCES test_ref3a(id) CONSTRAINT parent_fk3a, ref_b INT REFERENCES test_ref3b(id) CONSTRAINT parent_fk3b);
+	CREATE TABLE test_child3 (id INT PRIMARY KEY, ref_a INT, ref_b INT);
+	
+	-- Execution: Attach partition. No name collisions, but tests the loop over multiple FKs.
+	ALTER TABLE test_parent3 ATTACH PARTITION test_child3 FOR VALUES FROM (1) TO (10);
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_parent3 CASCADE;
+	DROP TABLE IF EXISTS test_child3 CASCADE;
+	DROP TABLE IF EXISTS test_ref3a CASCADE;
+	DROP TABLE IF EXISTS test_ref3b CASCADE;
+	
+	-- ===== Test Case 98 (commit 127) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_parent4 CASCADE;
+	DROP TABLE IF EXISTS test_child4 CASCADE;
+	DROP TABLE IF EXISTS test_ref4a CASCADE;
+	DROP TABLE IF EXISTS test_ref4b CASCADE;
+	
+	CREATE TABLE test_ref4a (id INT PRIMARY KEY);
+	CREATE TABLE test_ref4b (id INT PRIMARY KEY);
+	CREATE TABLE test_parent4 (id INT PRIMARY KEY, ref_a INT REFERENCES test_ref4a(id) CONSTRAINT parent_fk4a, ref_b INT REFERENCES test_ref4b(id) CONSTRAINT parent_fk4b);
+	CREATE TABLE test_child4 (id INT PRIMARY KEY, ref_a INT REFERENCES test_ref4a(id) CONSTRAINT parent_fk4a, ref_b INT);
+	
+	-- Execution: Attach partition. 'parent_fk4a' collides, 'parent_fk4b' does not.
+	ALTER TABLE test_parent4 ATTACH PARTITION test_child4 FOR VALUES FROM (1) TO (10);
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_parent4 CASCADE;
+	DROP TABLE IF EXISTS test_child4 CASCADE;
+	DROP TABLE IF EXISTS test_ref4a CASCADE;
+	DROP TABLE IF EXISTS test_ref4b CASCADE;
+	
+	-- ===== Test Case 99 (commit 127) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_parent5 CASCADE;
+	DROP TABLE IF EXISTS test_child5 CASCADE;
+	DROP TABLE IF EXISTS test_ref5 CASCADE;
+	
+	CREATE TABLE test_ref5 (id1 INT, id2 INT, PRIMARY KEY (id1, id2));
+	CREATE TABLE test_parent5 (id INT PRIMARY KEY, ref1 INT, ref2 INT, CONSTRAINT parent_fk5 FOREIGN KEY (ref1, ref2) REFERENCES test_ref5(id1, id2));
+	CREATE TABLE test_child5 (id INT PRIMARY KEY, ref1 INT, ref2 INT, CONSTRAINT parent_fk5 FOREIGN KEY (ref1, ref2) REFERENCES test_ref5(id1, id2));
+	
+	-- Execution: Attach partition. Name collision on composite FK.
+	ALTER TABLE test_parent5 ATTACH PARTITION test_child5 FOR VALUES FROM (1) TO (10);
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_parent5 CASCADE;
+	DROP TABLE IF EXISTS test_child5 CASCADE;
+	DROP TABLE IF EXISTS test_ref5 CASCADE;
+	
+	-- ===== Test Case 100 (commit 127) =====
+	-- Setup
+	DROP TABLE IF EXISTS suite_tablecmds_ref CASCADE;
+	DROP TABLE IF EXISTS suite_tablecmds_parent CASCADE;
+	DROP TABLE IF EXISTS suite_tablecmds_child CASCADE;
+	
+	CREATE TABLE suite_tablecmds_ref (
+	    id int PRIMARY KEY
+	);
+	
+	CREATE TABLE suite_tablecmds_parent (
+	    id int PRIMARY KEY,
+	    ref_id int
+	) PARTITION BY RANGE (id);
+	
+	ALTER TABLE suite_tablecmds_parent ADD CONSTRAINT suite_tablecmds_fk_parent_ref
+	    FOREIGN KEY (ref_id) REFERENCES suite_tablecmds_ref(id);
+	
+	CREATE TABLE suite_tablecmds_child (
+	    id int PRIMARY KEY,
+	    ref_id int
+	);
+	
+	-- Create a conflicting constraint name of a different type (CHECK)
+	-- to force a name collision when CloneFkReferencing tries to add the FK.
+	ALTER TABLE suite_tablecmds_child ADD CONSTRAINT suite_tablecmds_fk_parent_ref CHECK (id > 0);
+	
+	-- Execution: attach partition should trigger FK name conflict resolution
+	ALTER TABLE suite_tablecmds_parent ATTACH PARTITION suite_tablecmds_child
+	    FOR VALUES FROM (1) TO (100);
+	
+	-- Teardown
+	DROP TABLE IF EXISTS suite_tablecmds_parent, suite_tablecmds_child, suite_tablecmds_ref CASCADE;
+	
+	-- ===== Test Case 101 (commit 127) =====
+	-- Setup
+	DROP TABLE IF EXISTS suite_tablecmds_droppart CASCADE;
+	
+	CREATE TABLE suite_tablecmds_droppart (
+	    a int
+	) PARTITION BY RANGE (a);
+	
+	CREATE TABLE suite_tablecmds_droppart_p1 PARTITION OF suite_tablecmds_droppart
+	    FOR VALUES FROM (1) TO (100);
+	
+	CREATE TABLE suite_tablecmds_droppart_p2 PARTITION OF suite_tablecmds_droppart
+	    FOR VALUES FROM (100) TO (200);
+	
+	CREATE INDEX suite_tablecmds_droppart_idx ON suite_tablecmds_droppart (a);
+	
+	-- Execution: dropping the parent partitioned index
+	DROP INDEX suite_tablecmds_droppart_idx;
+	
+	-- Teardown
+	DROP TABLE IF EXISTS suite_tablecmds_droppart CASCADE;
+	
+	-- ===== Test Case 102 (commit 127) =====
+	DROP TABLE IF EXISTS p1_127_child CASCADE;
+	DROP TABLE IF EXISTS p1_127_parent CASCADE;
+	DROP TABLE IF EXISTS p1_127_ref_good CASCADE;
+	DROP TABLE IF EXISTS p1_127_ref_other CASCADE;
+	CREATE TABLE p1_127_ref_good (id int PRIMARY KEY);
+	CREATE TABLE p1_127_ref_other (id int PRIMARY KEY);
+	CREATE TABLE p1_127_parent (id int, ref_id int) PARTITION BY RANGE (id);
+	ALTER TABLE p1_127_parent
+	  ADD CONSTRAINT p1_127_parent_ref_id_fkey
+	  FOREIGN KEY (ref_id) REFERENCES p1_127_ref_good(id);
+	CREATE TABLE p1_127_child (
+	  id int,
+	  ref_id int,
+	  CONSTRAINT p1_127_parent_ref_id_fkey
+	  FOREIGN KEY (ref_id) REFERENCES p1_127_ref_other(id)
+	);
+	ALTER TABLE p1_127_parent ATTACH PARTITION p1_127_child FOR VALUES FROM (0) TO (100);
+	DROP TABLE IF EXISTS p1_127_parent CASCADE;
+	DROP TABLE IF EXISTS p1_127_child CASCADE;
+	DROP TABLE IF EXISTS p1_127_ref_good CASCADE;
+	DROP TABLE IF EXISTS p1_127_ref_other CASCADE;
+	
+	-- ===== Test Case 103 (commit 127) =====
+	DROP TABLE IF EXISTS p1_127_action_child CASCADE;
+	DROP TABLE IF EXISTS p1_127_action_parent CASCADE;
+	DROP TABLE IF EXISTS p1_127_action_ref CASCADE;
+	CREATE TABLE p1_127_action_ref (id int PRIMARY KEY);
+	CREATE TABLE p1_127_action_parent (id int, ref_id int) PARTITION BY RANGE (id);
+	ALTER TABLE p1_127_action_parent
+	  ADD CONSTRAINT p1_127_action_ref_id_fkey
+	  FOREIGN KEY (ref_id) REFERENCES p1_127_action_ref(id)
+	  ON UPDATE CASCADE ON DELETE CASCADE;
+	CREATE TABLE p1_127_action_child (
+	  id int,
+	  ref_id int,
+	  CONSTRAINT p1_127_action_ref_id_fkey
+	  FOREIGN KEY (ref_id) REFERENCES p1_127_action_ref(id)
+	  ON UPDATE SET NULL
+	);
+	ALTER TABLE p1_127_action_parent ATTACH PARTITION p1_127_action_child FOR VALUES FROM (0) TO (100);
+	DROP TABLE IF EXISTS p1_127_action_parent CASCADE;
+	DROP TABLE IF EXISTS p1_127_action_child CASCADE;
+	DROP TABLE IF EXISTS p1_127_action_ref CASCADE;
+	
+	-- ===== Test Case 104 (commit 127) =====
+	DROP SCHEMA IF EXISTS p1_127_fkpart0 CASCADE;
+	CREATE SCHEMA p1_127_fkpart0;
+	CREATE TABLE p1_127_fkpart0.pkey (a int PRIMARY KEY);
+	CREATE TABLE p1_127_fkpart0.fk_part (a int) PARTITION BY LIST (a);
+	CREATE TABLE p1_127_fkpart0.fk_part_1 PARTITION OF p1_127_fkpart0.fk_part
+	  (FOREIGN KEY (a) REFERENCES p1_127_fkpart0.pkey) FOR VALUES IN (1);
+	CREATE TABLE p1_127_fkpart0.fk_part_23 PARTITION OF p1_127_fkpart0.fk_part
+	  (FOREIGN KEY (a) REFERENCES p1_127_fkpart0.pkey) FOR VALUES IN (2, 3)
+	  PARTITION BY LIST (a);
+	CREATE TABLE p1_127_fkpart0.fk_part_23_2 PARTITION OF p1_127_fkpart0.fk_part_23 FOR VALUES IN (2);
+	ALTER TABLE p1_127_fkpart0.fk_part ADD FOREIGN KEY (a) REFERENCES p1_127_fkpart0.pkey;
+	ALTER TABLE p1_127_fkpart0.fk_part_1 DROP CONSTRAINT fk_part_1_a_fkey;
+	ALTER TABLE p1_127_fkpart0.fk_part_23 DROP CONSTRAINT fk_part_23_a_fkey;
+	ALTER TABLE p1_127_fkpart0.fk_part_23_2 DROP CONSTRAINT fk_part_23_a_fkey;
+	DROP SCHEMA IF EXISTS p1_127_fkpart0 CASCADE;
+	
+	-- ===== Test Case 105 (commit 128) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_t1 CASCADE;
+	CREATE TABLE test_t1 (id INT, val INT) PARTITION BY RANGE (id);
+	CREATE TABLE test_t1_p1 PARTITION OF test_t1 FOR VALUES FROM (1) TO (100);
+	CREATE TABLE test_t1_p2 PARTITION OF test_t1 FOR VALUES FROM (100) TO (200);
+	
+	-- Insert some data
+	INSERT INTO test_t1 VALUES (1, 10), (50, 50), (150, 150);
+	
+	-- Execution: Create a partitioned index with a predicate.
+	-- This triggers the code path where DefineIndex builds a new IndexInfo via BuildIndexInfo
+	-- to match against existing child indexes.
+	CREATE INDEX idx_t1_val ON test_t1 (val) WHERE val > 0;
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_t1 CASCADE;
+	
+	-- ===== Test Case 106 (commit 128) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_t2 CASCADE;
+	CREATE TABLE test_t2 (id INT, val INT) PARTITION BY RANGE (id);
+	CREATE TABLE test_t2_p1 PARTITION OF test_t2 FOR VALUES FROM (1) TO (100);
+	CREATE TABLE test_t2_p2 PARTITION OF test_t2 FOR VALUES FROM (100) TO (200);
+	
+	-- Insert some data
+	INSERT INTO test_t2 VALUES (1, 10), (50, 50), (150, 150);
+	
+	-- Execution: Create a partitioned index on an expression.
+	-- The fix ensures that expression preprocessing is applied consistently via BuildIndexInfo.
+	CREATE INDEX idx_t2_expr ON test_t2 ((val + 1)) WHERE val > 0;
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_t2 CASCADE;
+	
+	-- ===== Test Case 107 (commit 128) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_t3 CASCADE;
+	CREATE TABLE test_t3 (id INT, val INT, status TEXT) PARTITION BY RANGE (id);
+	CREATE TABLE test_t3_p1 PARTITION OF test_t3 FOR VALUES FROM (1) TO (100);
+	CREATE TABLE test_t3_p2 PARTITION OF test_t3 FOR VALUES FROM (100) TO (200);
+	
+	-- Insert some data
+	INSERT INTO test_t3 VALUES (1, 10, 'active'), (50, 50, 'inactive'), (150, 150, 'active');
+	
+	-- Execution: Create a partitioned index with a complex predicate.
+	CREATE INDEX idx_t3_complex ON test_t3 (val) WHERE status = 'active' AND val > 5;
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_t3 CASCADE;
+	
+	-- ===== Test Case 108 (commit 128) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_t4 CASCADE;
+	CREATE TABLE test_t4 (id INT, val TEXT) PARTITION BY RANGE (id);
+	CREATE TABLE test_t4_p1 PARTITION OF test_t4 FOR VALUES FROM (1) TO (100);
+	CREATE TABLE test_t4_p2 PARTITION OF test_t4 FOR VALUES FROM (100) TO (200);
+	
+	-- Insert some data
+	INSERT INTO test_t4 VALUES (1, 'abc'), (50, 'xyz'), (150, 'def');
+	
+	-- Execution: Create a partitioned index with a specific collation.
+	-- The fix extracts opfamily and collation data from the parent index relation.
+	CREATE INDEX idx_t4_coll ON test_t4 (val COLLATE "C") WHERE val > 'a';
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_t4 CASCADE;
+	
+	-- ===== Test Case 109 (commit 128) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_t5 CASCADE;
+	CREATE TABLE test_t5 (id INT, val1 INT, val2 INT) PARTITION BY RANGE (id);
+	CREATE TABLE test_t5_p1 PARTITION OF test_t5 FOR VALUES FROM (1) TO (100);
+	CREATE TABLE test_t5_p2 PARTITION OF test_t5 FOR VALUES FROM (100) TO (200);
+	
+	-- Insert some data
+	INSERT INTO test_t5 VALUES (1, 10, 20), (50, 50, 60), (150, 150, 160);
+	
+	-- Execution: Create a partitioned index on multiple columns.
+	CREATE INDEX idx_t5_multi ON test_t5 (val1, val2) WHERE val1 > 0;
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_t5 CASCADE;
+	
+	-- ===== Test Case 110 (commit 129) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_hash_small_mem CASCADE;
+	CREATE TABLE test_hash_small_mem (
+	    id INT,
+	    padding TEXT
+	);
+	-- Insert a row with a large payload to increase tupsize
+	INSERT INTO test_hash_small_mem VALUES (1, repeat('x', 10000));
+	
+	-- Execution
+	-- Set work_mem very low to force hash_table_bytes to be small relative to bucket_size
+	SET work_mem = '1kB';
+	SELECT id FROM test_hash_small_mem WHERE id = 1;
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_hash_small_mem CASCADE;
+	
+	-- ===== Test Case 111 (commit 129) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_hash_normal_mem CASCADE;
+	CREATE TABLE test_hash_normal_mem (
+	    id INT,
+	    val TEXT
+	);
+	INSERT INTO test_hash_normal_mem SELECT generate_series(1, 1000), 'small';
+	
+	-- Execution
+	-- Use default or large work_mem to ensure hash_table_bytes is significantly larger than bucket_size
+	SET work_mem = '64MB';
+	SELECT id FROM test_hash_normal_mem WHERE id = 1;
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_hash_normal_mem CASCADE;
+	
+	-- ===== Test Case 112 (commit 129) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_hash_nulls CASCADE;
+	CREATE TABLE test_hash_nulls (
+	    id INT,
+	    data TEXT
+	);
+	INSERT INTO test_hash_nulls VALUES (1, NULL), (2, repeat('y', 5000));
+	
+	-- Execution
+	SET work_mem = '1kB';
+	SELECT id FROM test_hash_nulls WHERE data IS NULL;
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_hash_nulls CASCADE;
+	
+	-- ===== Test Case 113 (commit 129) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_hash_empty CASCADE;
+	CREATE TABLE test_hash_empty (
+	    id INT,
+	    data TEXT
+	);
+	
+	-- Execution
+	SET work_mem = '1kB';
+	SELECT id FROM test_hash_empty WHERE id = 1;
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_hash_empty CASCADE;
+	
+	-- ===== Test Case 114 (commit 129) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_hash_dupes CASCADE;
+	CREATE TABLE test_hash_dupes (
+	    id INT,
+	    data TEXT
+	);
+	INSERT INTO test_hash_dupes VALUES (1, repeat('z', 8000)), (1, repeat('z', 8000));
+	
+	-- Execution
+	SET work_mem = '1kB';
+	SELECT id FROM test_hash_dupes WHERE id = 1;
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_hash_dupes CASCADE;
+	
+	-- ===== Test Case 115 (commit 129) =====
+	-- Setup
+	DROP TABLE IF EXISTS suite_executor_t1 CASCADE;
+	DROP TABLE IF EXISTS suite_executor_t2 CASCADE;
+	CREATE TABLE suite_executor_t1 (id INT, wide TEXT);
+	CREATE TABLE suite_executor_t2 (id INT, val INT);
+	-- Insert wide rows to ensure large tuple width
+	INSERT INTO suite_executor_t1 SELECT g, repeat('x', 3000) FROM generate_series(1, 100) g;
+	INSERT INTO suite_executor_t2 SELECT g, g FROM generate_series(1, 100) g;
+	SET work_mem = '64kB';
+	SET enable_mergejoin = off;
+	SET enable_nestloop = off;
+	
+	-- Execution: Hash join with narrow work_mem, aggregate using empty grouping set
+	SELECT t1.id, sum(t2.val)
+	FROM suite_executor_t1 t1 JOIN suite_executor_t2 t2 ON t1.id = t2.id
+	GROUP BY GROUPING SETS ((), t1.id);
+	
+	-- Teardown
+	RESET work_mem;
+	RESET enable_mergejoin;
+	RESET enable_nestloop;
+	DROP TABLE IF EXISTS suite_executor_t1 CASCADE;
+	DROP TABLE IF EXISTS suite_executor_t2 CASCADE;
+	
+	-- ===== Test Case 116 (commit 129) =====
+	-- Setup
+	DROP TABLE IF EXISTS suite_executor_idx CASCADE;
+	DROP TABLE IF EXISTS suite_executor_mj CASCADE;
+	CREATE TABLE suite_executor_idx (a INT, b INT, c TEXT);
+	CREATE TABLE suite_executor_mj (a INT);
+	-- Enough data to make index scan attractive and reorder queue non‑trivial
+	INSERT INTO suite_executor_idx SELECT g, g%10, 'data' FROM generate_series(1, 1000) g;
+	INSERT INTO suite_executor_mj SELECT g FROM generate_series(1, 100) g;
+	-- Index order (b,a) differs from the join key (a), forcing reorder queue usage
+	CREATE INDEX suite_executor_idx_ba_idx ON suite_executor_idx (b, a);
+	ANALYZE suite_executor_idx;
+	ANALYZE suite_executor_mj;
+	SET enable_hashjoin = off;
+	SET enable_nestloop = off;
+	SET enable_seqscan = off;
+	
+	-- Execution inside a transaction so cursor survives between statements
+	BEGIN;
+	DECLARE suite_executor_cur CURSOR FOR
+	SELECT idx.a, mj.a
+	FROM suite_executor_idx idx JOIN suite_executor_mj mj ON idx.a = mj.a;
+	-- Fetch some rows to populate the reorder queue partially
+	FETCH 10 FROM suite_executor_cur;
+	-- Close and re‑open to trigger ExecReScanIndexScan (which must free queued tuples)
+	CLOSE suite_executor_cur;
+	DECLARE suite_executor_cur CURSOR FOR
+	SELECT idx.a, mj.a
+	FROM suite_executor_idx idx JOIN suite_executor_mj mj ON idx.a = mj.a;
+	FETCH 10 FROM suite_executor_cur;
+	CLOSE suite_executor_cur;
+	COMMIT;
+	
+	-- Teardown
+	RESET enable_hashjoin;
+	RESET enable_nestloop;
+	RESET enable_seqscan;
+	DROP TABLE IF EXISTS suite_executor_idx CASCADE;
+	DROP TABLE IF EXISTS suite_executor_mj CASCADE;
+	
+	-- ===== Test Case 117 (commit 129) =====
+	SET work_mem = '64kB';
+	SET enable_mergejoin = off;
+	SET enable_nestloop = off;
+	DROP TABLE IF EXISTS ma_129_wide_outer CASCADE;
+	DROP TABLE IF EXISTS ma_129_wide_inner CASCADE;
+	CREATE TABLE ma_129_wide_outer (id int);
+	CREATE TABLE ma_129_wide_inner (id int, payload char(100000));
+	INSERT INTO ma_129_wide_outer VALUES (1), (2);
+	INSERT INTO ma_129_wide_inner VALUES (1, 'x'), (2, 'y');
+	EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF)
+	SELECT *
+	FROM ma_129_wide_outer o
+	JOIN ma_129_wide_inner i USING (id);
+	RESET enable_mergejoin;
+	RESET enable_nestloop;
+	RESET work_mem;
+	DROP TABLE IF EXISTS ma_129_wide_outer CASCADE;
+	DROP TABLE IF EXISTS ma_129_wide_inner CASCADE;
+	
+	-- ===== Test Case 118 (commit 130) =====
+	SELECT 1;
+	
+	-- ===== Test Case 119 (commit 130) =====
+	SET client_min_messages = debug1;
+	SET debug_print_parse = on;
+	DROP TABLE IF EXISTS ma_130_constraint CASCADE;
+	CREATE TABLE ma_130_constraint (id int, val int);
+	ALTER TABLE ma_130_constraint
+	  ADD CONSTRAINT ma_130_check_not_valid CHECK (val > 0) NOT VALID;
+	ALTER TABLE ma_130_constraint
+	  ADD CONSTRAINT ma_130_check_valid CHECK (id >= 0);
+	SET debug_print_parse = off;
+	RESET client_min_messages;
+	DROP TABLE IF EXISTS ma_130_constraint CASCADE;
+	
+	-- ===== Test Case 120 (commit 130) =====
+	SET client_min_messages = debug1;
+	SET debug_print_parse = on;
+	SET debug_pretty_print = off;
+	DROP TABLE IF EXISTS ma_130_child CASCADE;
+	DROP TABLE IF EXISTS ma_130_parent CASCADE;
+	CREATE TABLE ma_130_parent (id int PRIMARY KEY);
+	CREATE TABLE ma_130_child (
+	  id int,
+	  parent_id int,
+	  CONSTRAINT ma_130_child_check CHECK (id > 0)
+	);
+	ALTER TABLE ma_130_child
+	  ADD CONSTRAINT ma_130_child_check_not_valid CHECK (parent_id > 0) NOT VALID;
+	ALTER TABLE ma_130_child
+	  ADD CONSTRAINT ma_130_child_fk FOREIGN KEY (parent_id) REFERENCES ma_130_parent(id) NOT VALID;
+	SET debug_print_parse = off;
+	RESET debug_pretty_print;
+	RESET client_min_messages;
+	DROP TABLE IF EXISTS ma_130_child CASCADE;
+	DROP TABLE IF EXISTS ma_130_parent CASCADE;
+	
+	-- ===== Test Case 121 (commit 131) =====
+	SELECT 1;
+	
+	-- ===== Test Case 122 (commit 132) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_t1 CASCADE;
+	DROP TABLE IF EXISTS test_t2 CASCADE;
+	CREATE TABLE test_t1 (id INT, val INT);
+	CREATE TABLE test_t2 (id INT, val INT);
+	INSERT INTO test_t1 VALUES (1, 10);
+	INSERT INTO test_t2 VALUES (1, 20);
+	
+	-- Execution
+	-- The join (test_t1 JOIN test_t2 ON ...) creates a join RTE.
+	-- Without an alias, it gets 'unnamed_join'.
+	-- We alias test_t1 as 'unnamed_join'.
+	-- The FOR UPDATE clause targets 'unnamed_join'.
+	-- The fix ensures the join RTE is skipped, and the base relation test_t1 (aliased as unnamed_join) is locked.
+	BEGIN;
+	SELECT * FROM test_t1 JOIN test_t2 ON test_t1.id = test_t2.id AS unnamed_join FOR UPDATE OF unnamed_join;
+	ROLLBACK;
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_t1 CASCADE;
+	DROP TABLE IF EXISTS test_t2 CASCADE;
+	
+	-- ===== Test Case 123 (commit 132) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_t1 CASCADE;
+	DROP TABLE IF EXISTS test_t2 CASCADE;
+	CREATE TABLE test_t1 (id INT, val INT);
+	CREATE TABLE test_t2 (id INT, val INT);
+	INSERT INTO test_t1 VALUES (1, 10);
+	INSERT INTO test_t2 VALUES (1, 20);
+	
+	-- Execution
+	-- Simple join without alias. The join RTE has alias == NULL.
+	-- We try to lock a specific table 'test_t1'.
+	-- The code should skip the join RTE and find test_t1.
+	BEGIN;
+	SELECT * FROM test_t1 JOIN test_t2 ON test_t1.id = test_t2.id FOR UPDATE OF test_t1;
+	ROLLBACK;
+	
+	-- Teardown
+	DROP TABLE IF EXISTS test_t1 CASCADE;
+	DROP TABLE IF EXISTS test_t2 CASCADE;
+	
+	-- ===== Test Case 124 (commit 132) =====
+	-- Setup
+	DROP TABLE IF EXISTS test_t1 CASCADE;
+	DROP TABLE IF EXISTS test_t2 CASCADE;
+	CREATE TABLE test_t1 (id INT, val INT);
+	CREATE TABLE test_t2 (id INT, val INT);
+	INSERT INTO test_t1 VALUES (1, 10);
+	INSERT INTO test_t2 VALUES (1, 20);
+	
+	-- Execution
+	-- Join USING creates a join_using_alias (usually the column name or 'unnamed_join' depending on version/context, but specifically handled in transformLockingClause).
+	-- Attempting to lock the join itself should fail with "join cannot be locked" rather than "relation not found" if the alias matching logic is correct.
+	-- Note: In PG, locking a join directly is not allowed. This test verifies the error path or correct skipping.
+	BEGIN;
+	-- This should fail because you cannot lock a join result directly.
+	-- The fix ensures that if we were looking for a relation named after the join_using_alias, we don't mistakenly find the join RTE if it's not lockable, or we get the right error.
+	-- However, the primary fix is about skipping join RTEs without aliases to find base relations.
+	-- Let's try to lock a base relation in a USING join to ensure the join RTE is skipped.
+	SELECT * FROM test_t1 JOIN test_t2 USING (id) FOR UPDATE OF test_t1;
+2026-06-21 12:15:20.294 CST [752042] WARNING:  there is no transaction in progress
+2026-06-21 12:15:20.319 CST [752042] ERROR:  syntax error at or near "AS" at character 105
+2026-06-21 12:15:20.319 CST [752042] STATEMENT:  SELECT * FROM (test_t1 JOIN test_t2 ON test_t1.id = test_t2.id) JOIN test_t3 ON test_t2.id = test_t3.id AS my_alias FOR UPDATE OF my_alias;
+2026-06-21 12:15:20.351 CST [752042] ERROR:  invalid reference to FROM-clause entry for table "test_t1" at character 55
+2026-06-21 12:15:20.351 CST [752042] HINT:  Perhaps you meant to reference the table alias "unnamed_join".
+2026-06-21 12:15:20.351 CST [752042] STATEMENT:  SELECT * FROM test_t1 AS unnamed_join JOIN test_t2 ON test_t1.id = test_t2.id FOR UPDATE OF unnamed_join;
+2026-06-21 12:15:20.446 CST [752042] WARNING:  wal_level is insufficient to publish logical changes
+2026-06-21 12:15:20.446 CST [752042] HINT:  Set wal_level to logical before creating subscriptions.
+2026-06-21 12:15:20.475 CST [752042] WARNING:  wal_level is insufficient to publish logical changes
+2026-06-21 12:15:20.475 CST [752042] HINT:  Set wal_level to logical before creating subscriptions.
+2026-06-21 12:15:20.479 CST [752042] ERROR:  logical decoding requires wal_level >= logical
+2026-06-21 12:15:20.479 CST [752042] STATEMENT:  SELECT pg_create_logical_replication_slot('test_slot_xid', 'test_decoding');
+2026-06-21 12:15:20.479 CST [752042] ERROR:  replication slot "test_slot_xid" does not exist
+2026-06-21 12:15:20.479 CST [752042] STATEMENT:  SELECT pg_drop_replication_slot('test_slot_xid');
+2026-06-21 12:15:20.493 CST [752042] WARNING:  wal_level is insufficient to publish logical changes
+2026-06-21 12:15:20.493 CST [752042] HINT:  Set wal_level to logical before creating subscriptions.
+2026-06-21 12:15:20.511 CST [752042] WARNING:  wal_level is insufficient to publish logical changes
+2026-06-21 12:15:20.511 CST [752042] HINT:  Set wal_level to logical before creating subscriptions.
+2026-06-21 12:15:20.537 CST [752042] WARNING:  wal_level is insufficient to publish logical changes
+2026-06-21 12:15:20.537 CST [752042] HINT:  Set wal_level to logical before creating subscriptions.
+2026-06-21 12:15:20.544 CST [752042] ERROR:  logical decoding requires wal_level >= logical
+2026-06-21 12:15:20.544 CST [752042] STATEMENT:  SELECT pg_create_logical_replication_slot('test_slot_err', 'test_decoding');
+2026-06-21 12:15:20.545 CST [752042] ERROR:  logical decoding requires wal_level >= logical
+2026-06-21 12:15:20.545 CST [752042] STATEMENT:  SELECT pg_create_logical_replication_slot('test_slot_err', 'test_decoding');
+2026-06-21 12:15:20.545 CST [752042] ERROR:  replication slot "test_slot_err" does not exist
+2026-06-21 12:15:20.545 CST [752042] STATEMENT:  SELECT pg_drop_replication_slot('test_slot_err');
+2026-06-21 12:15:20.599 CST [752042] ERROR:  function "test_func1()" does not exist at character 27
+2026-06-21 12:15:20.599 CST [752042] STATEMENT:  SELECT pg_get_functiondef('test_func1()'::regproc);
+2026-06-21 12:15:20.726 CST [752042] ERROR:  syntax error at or near "test_op" at character 19
+2026-06-21 12:15:20.726 CST [752042] STATEMENT:  CREATE OPERATOR <<test_op (LEFTARG = int, RIGHTARG = int, PROCEDURE = test_int_cmp);
+2026-06-21 12:15:20.726 CST [752042] ERROR:  syntax error at or near "test_op" at character 90
+2026-06-21 12:15:20.726 CST [752042] STATEMENT:  CREATE OPERATOR CLASS test_opclass1 DEFAULT FOR TYPE int USING btree AS
+	    OPERATOR 1 <<test_op;
+2026-06-21 12:15:20.726 CST [752042] ERROR:  syntax error at or near "test_op" at character 27
+2026-06-21 12:15:20.726 CST [752042] STATEMENT:  DROP OPERATOR IF EXISTS <<test_op(int, int);
+2026-06-21 12:15:20.731 CST [752042] ERROR:  operator family "test_opfamily3" for access method "btree" already exists
+2026-06-21 12:15:20.731 CST [752042] STATEMENT:  CREATE OPERATOR FAMILY test_opfamily3 USING btree;
+2026-06-21 12:15:20.735 CST [752042] ERROR:  syntax error at or near "test_op2" at character 19
+2026-06-21 12:15:20.735 CST [752042] STATEMENT:  CREATE OPERATOR <<test_op2 (LEFTARG = int, RIGHTARG = int, PROCEDURE = test_int_cmp2);
+2026-06-21 12:15:20.735 CST [752042] ERROR:  syntax error at or near "test_op2" at character 82
+2026-06-21 12:15:20.735 CST [752042] STATEMENT:  CREATE OPERATOR CLASS test_opclass4 FOR TYPE int USING btree AS
+	    OPERATOR 1 <<test_op2;
+2026-06-21 12:15:20.735 CST [752042] ERROR:  syntax error at or near "test_op2" at character 27
+2026-06-21 12:15:20.735 CST [752042] STATEMENT:  DROP OPERATOR IF EXISTS <<test_op2(int, int);
+2026-06-21 12:15:20.765 CST [752042] ERROR:  cannot drop index suite_commands_catalog_fktable_pkey because constraint suite_commands_catalog_fktable_pkey on table suite_commands_catalog_fktable requires it
+2026-06-21 12:15:20.765 CST [752042] HINT:  You can drop constraint suite_commands_catalog_fktable_pkey on table suite_commands_catalog_fktable instead.
+2026-06-21 12:15:20.765 CST [752042] STATEMENT:  DROP INDEX suite_commands_catalog_fktable_pkey;
+2026-06-21 12:15:21.026 CST [752042] ERROR:  permission denied for table t_test4
+2026-06-21 12:15:21.026 CST [752042] STATEMENT:  REFRESH MATERIALIZED VIEW mv_test4;
+2026-06-21 12:15:21.081 CST [752042] ERROR:  cannot alter system column "tableoid"
+2026-06-21 12:15:21.081 CST [752042] STATEMENT:  ALTER TABLE test_t1 ALTER COLUMN tableoid SET DATA TYPE INT;
+2026-06-21 12:15:21.109 CST [752042] ERROR:  column "nonexistent_col" of relation "test_t4" does not exist
+2026-06-21 12:15:21.109 CST [752042] STATEMENT:  ALTER TABLE test_t4 ALTER COLUMN nonexistent_col SET DATA TYPE BIGINT;
+2026-06-21 12:15:21.320 CST [752042] ERROR:  relation "pg_plancache" does not exist at character 78
+2026-06-21 12:15:21.320 CST [752042] STATEMENT:  SELECT pg_get_querydef(querytree, true)
+	FROM (
+	    SELECT querytree
+	    FROM pg_plancache
+	    WHERE query = 'SELECT * FROM test_t1 WHERE id = 1'
+	    LIMIT 1
+	) sub;
+2026-06-21 12:15:21.333 CST [752042] ERROR:  relation "pg_plancache" does not exist at character 79
+2026-06-21 12:15:21.333 CST [752042] STATEMENT:  SELECT pg_get_querydef(querytree, false)
+	FROM (
+	    SELECT querytree
+	    FROM pg_plancache
+	    WHERE query = 'SELECT * FROM test_t2'
+	    LIMIT 1
+	) sub;
+2026-06-21 12:15:21.487 CST [752042] ERROR:  cannot drop partitioned index "idx_parted_conc" concurrently
+2026-06-21 12:15:21.487 CST [752042] STATEMENT:  DROP INDEX CONCURRENTLY idx_parted_conc;
+2026-06-21 12:15:21.668 CST [752042] ERROR:  "ma_143_wrong_drop_val_idx" is not a table
+2026-06-21 12:15:21.668 CST [752042] HINT:  Use DROP INDEX to remove an index.
+2026-06-21 12:15:21.668 CST [752042] STATEMENT:  DROP TABLE ma_143_wrong_drop_val_idx;
+2026-06-21 12:15:21.873 CST [752042] ERROR:  mergejoin input data is out of order
+2026-06-21 12:15:21.873 CST [752042] STATEMENT:  EXPLAIN (ANALYZE, COSTS OFF, TIMING OFF, SUMMARY OFF)
+	SELECT count(*)
+	FROM ma_146_a a
+	JOIN ma_146_b b ON a.k OPERATOR(ma_146_v8.=#) b.k;
+2026-06-21 12:15:22.030 CST [752042] ERROR:  index "idx_t5_expr" contains expressions at character 25
+2026-06-21 12:15:22.030 CST [752042] DETAIL:  Cannot create a primary key or unique constraint using such an index.
+2026-06-21 12:15:22.030 CST [752042] STATEMENT:  ALTER TABLE test_t5 ADD PRIMARY KEY USING INDEX idx_t5_expr;
+2026-06-21 12:15:22.052 CST [752042] ERROR:  column "test_t1" does not exist at character 44
+2026-06-21 12:15:22.052 CST [752042] STATEMENT:  INSERT INTO test_t1 SELECT * FROM (VALUES (test_t1)) AS subq(test_t1);
+2026-06-21 12:15:22.124 CST [752042] ERROR:  column "id" is of type integer but expression is of type test_t4 at character 28
+2026-06-21 12:15:22.124 CST [752042] HINT:  You will need to rewrite or cast the expression.
+2026-06-21 12:15:22.124 CST [752042] STATEMENT:  INSERT INTO test_t4 SELECT * FROM (SELECT (SELECT test_t4 FROM test_t4 LIMIT 1) AS test_t4) AS subq;
+2026-06-21 12:15:22.355 CST [752023] LOG:  received fast shutdown request
+2026-06-21 12:15:22.359 CST [752023] LOG:  aborting any active transactions
+2026-06-21 12:15:22.380 CST [752023] LOG:  background worker "logical replication launcher" (PID 752030) exited with exit code 1
+2026-06-21 12:15:22.381 CST [752025] LOG:  shutting down
+2026-06-21 12:15:23.227 CST [752023] LOG:  database system is shut down

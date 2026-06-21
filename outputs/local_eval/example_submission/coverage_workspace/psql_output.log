@@ -1,0 +1,102 @@
+\pset pager off
+Pager usage is off.
+SET statement_timeout = 5000;
+SET
+SET lock_timeout = 1000;
+SET
+SET idle_in_transaction_session_timeout = 5000;
+SET
+-- ===== Test Case 1 (commit 101) =====
+-- Setup
+DROP TABLE IF EXISTS ex_rule_src CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/example_submission/all_gen_sql.sql:8: NOTICE:  table "ex_rule_src" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS ex_rule_log CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/example_submission/all_gen_sql.sql:9: NOTICE:  table "ex_rule_log" does not exist, skipping
+DROP TABLE
+CREATE TABLE ex_rule_src (id int, note text);
+CREATE TABLE
+CREATE TABLE ex_rule_log (id int, note text);
+CREATE TABLE
+CREATE RULE ex_rule_insert AS
+  ON INSERT TO ex_rule_src
+  DO ALSO INSERT INTO ex_rule_log AS log_alias VALUES (NEW.id, NEW.note);
+CREATE RULE
+-- Execution
+SELECT pg_get_ruledef(oid) FROM pg_rewrite WHERE rulename = 'ex_rule_insert';
+                                     pg_get_ruledef                                      
+-----------------------------------------------------------------------------------------
+ CREATE RULE ex_rule_insert AS                                                          +
+     ON INSERT TO public.ex_rule_src DO  INSERT INTO ex_rule_log AS log_alias (id, note)+
+   VALUES (new.id, new.note);
+(1 row)
+
+-- Teardown
+DROP TABLE IF EXISTS ex_rule_src CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS ex_rule_log CASCADE;
+DROP TABLE
+-- ===== Test Case 2 (commit 101) =====
+-- Setup
+DROP TABLE IF EXISTS ex_rule_src CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/example_submission/all_gen_sql.sql:25: NOTICE:  table "ex_rule_src" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS ex_rule_log CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/example_submission/all_gen_sql.sql:26: NOTICE:  table "ex_rule_log" does not exist, skipping
+DROP TABLE
+CREATE TABLE ex_rule_src (id int primary key, note text);
+CREATE TABLE
+CREATE TABLE ex_rule_log (id int primary key, note text);
+CREATE TABLE
+INSERT INTO ex_rule_log VALUES (1, 'old');
+INSERT 0 1
+CREATE RULE ex_rule_update AS
+  ON UPDATE TO ex_rule_src
+  DO ALSO UPDATE ex_rule_log AS log_alias SET note = NEW.note WHERE log_alias.id = NEW.id;
+CREATE RULE
+-- Execution
+SELECT pg_get_ruledef(oid) FROM pg_rewrite WHERE rulename = 'ex_rule_update';
+                                      pg_get_ruledef                                      
+------------------------------------------------------------------------------------------
+ CREATE RULE ex_rule_update AS                                                           +
+     ON UPDATE TO public.ex_rule_src DO  UPDATE ex_rule_log log_alias SET note = new.note+
+   WHERE (log_alias.id = new.id);
+(1 row)
+
+-- Teardown
+DROP TABLE IF EXISTS ex_rule_src CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS ex_rule_log CASCADE;
+DROP TABLE
+-- ===== Test Case 3 (commit 101) =====
+-- Setup
+DROP TABLE IF EXISTS ex_rule_src CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/example_submission/all_gen_sql.sql:43: NOTICE:  table "ex_rule_src" does not exist, skipping
+DROP TABLE
+DROP TABLE IF EXISTS ex_rule_log CASCADE;
+psql:/home/f0rzeken/Lab14/outputs/local_eval/example_submission/all_gen_sql.sql:44: NOTICE:  table "ex_rule_log" does not exist, skipping
+DROP TABLE
+CREATE TABLE ex_rule_src (id int primary key, note text);
+CREATE TABLE
+CREATE TABLE ex_rule_log (id int primary key, note text);
+CREATE TABLE
+INSERT INTO ex_rule_log VALUES (1, 'to delete');
+INSERT 0 1
+CREATE RULE ex_rule_delete AS
+  ON DELETE TO ex_rule_src
+  DO ALSO DELETE FROM ex_rule_log AS log_alias WHERE log_alias.id = OLD.id;
+CREATE RULE
+-- Execution
+SELECT pg_get_ruledef(oid) FROM pg_rewrite WHERE rulename = 'ex_rule_delete';
+                              pg_get_ruledef                               
+---------------------------------------------------------------------------
+ CREATE RULE ex_rule_delete AS                                            +
+     ON DELETE TO public.ex_rule_src DO  DELETE FROM ex_rule_log log_alias+
+   WHERE (log_alias.id = old.id);
+(1 row)
+
+-- Teardown
+DROP TABLE IF EXISTS ex_rule_src CASCADE;
+DROP TABLE
+DROP TABLE IF EXISTS ex_rule_log CASCADE;
+DROP TABLE

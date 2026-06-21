@@ -1,0 +1,1 @@
+/home/f0rzeken/Lab14/postgresql-13.23/install_coverage/bin/postgres "-D" "/home/f0rzeken/Lab14/outputs/local_eval/fixed_tc3/coverage_workspace/data" "-k" "/tmp/pgcov-55432" "-p" "55432"

@@ -1,0 +1,14 @@
+2026-06-16 13:32:45.670 CST [8908] LOG:  starting PostgreSQL 13.23 on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit
+2026-06-16 13:32:45.672 CST [8908] LOG:  listening on IPv4 address "127.0.0.1", port 55432
+2026-06-16 13:32:45.687 CST [8908] LOG:  listening on Unix socket "/tmp/pgcov-55432/.s.PGSQL.55432"
+2026-06-16 13:32:45.705 CST [8909] LOG:  database system was shut down at 2026-06-16 13:32:44 CST
+2026-06-16 13:32:45.740 CST [8908] LOG:  database system is ready to accept connections
+2026-06-16 13:32:50.401 CST [8927] WARNING:  skipping "pg_database" --- only superuser can vacuum it
+2026-06-16 13:32:50.411 CST [8927] WARNING:  skipping "pg_class" --- only superuser or database owner can analyze it
+2026-06-16 13:32:50.436 CST [8927] WARNING:  skipping "test_vac_analyze_perm" --- only table or database owner can vacuum it
+2026-06-16 13:32:51.519 CST [8908] LOG:  received fast shutdown request
+2026-06-16 13:32:51.524 CST [8908] LOG:  aborting any active transactions
+2026-06-16 13:32:51.524 CST [8927] FATAL:  terminating connection due to administrator command
+2026-06-16 13:32:51.538 CST [8908] LOG:  background worker "logical replication launcher" (PID 8915) exited with exit code 1
+2026-06-16 13:32:51.538 CST [8910] LOG:  shutting down
+2026-06-16 13:32:51.621 CST [8908] LOG:  database system is shut down
